@@ -1,13 +1,20 @@
 export function createNavigationModule(__appRuntimeContext) {
+  const SETUP_SECTION_STORAGE_KEY = "photoboothActiveSetupSection";
+  const SETUP_SECTIONS = new Set(["event", "capture", "share"]);
+
   function setSetupSection(section = "event") {
-    __appRuntimeContext.activeSetupSection = section;
+    const nextSection = SETUP_SECTIONS.has(section) ? section : "event";
+    __appRuntimeContext.activeSetupSection = nextSection;
+    try {
+      localStorage.setItem(SETUP_SECTION_STORAGE_KEY, nextSection);
+    } catch (_) {}
     document.querySelectorAll("[data-setup-tab]").forEach((btn) => {
-      const isActive = btn.dataset.setupTab === section;
+      const isActive = btn.dataset.setupTab === nextSection;
       btn.classList.toggle("active", isActive);
       btn.setAttribute("aria-pressed", isActive ? "true" : "false");
     });
     document.querySelectorAll("[data-setup-section]").forEach((panel) => {
-      const show = panel.dataset.setupSection === section;
+      const show = panel.dataset.setupSection === nextSection;
       panel.classList.toggle("hidden", !show);
       panel.hidden = !show;
       panel.setAttribute("aria-hidden", show ? "false" : "true");
@@ -22,6 +29,12 @@ export function createNavigationModule(__appRuntimeContext) {
   }
 
   function setupSetupTabs() {
+    try {
+      const storedSection = localStorage.getItem(SETUP_SECTION_STORAGE_KEY);
+      if (SETUP_SECTIONS.has(storedSection)) {
+        __appRuntimeContext.activeSetupSection = storedSection;
+      }
+    } catch (_) {}
     [__appRuntimeContext.DOM.setupTabEvent, __appRuntimeContext.DOM.setupTabCapture, __appRuntimeContext.DOM.setupTabShare].forEach((btn) => {
       if (!btn) return;
       btn.addEventListener("click", () => {

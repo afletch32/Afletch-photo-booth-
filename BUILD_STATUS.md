@@ -13,6 +13,13 @@
 
 # Build status
 
+- Current goal: Resume the booth on the last setup section used on this device.
+- Done: Capture preferences, event profiles, and theme selection already persist locally or in saved events. Setup section selection now persists per device and restores on reload; invalid stored sections fall back safely.
+- In progress: Validate and release setup-section persistence.
+- Next steps: Confirm the selected section survives a reload in the live app.
+- Known bugs/blockers: This setup position is device-local; it does not sync between Mac and iPad.
+- Important decisions: Preserve existing per-device preference storage; do not create a second cross-device settings store.
+
 - Thanksgiving theme (2026-11-25): Added the Harvest Afterglow booth theme with portrait and landscape idle, photo-choice, live-preview background, share, and thank-you artwork. The editable welcome title/prompt and artwork hotspot behavior use existing app roles. App-shell cache bumped to v96.
 - Family Thanksgiving theme (2026-11-25): Added Harvest Pals with matching portrait and landscape idle, photo-choice, live-preview background, share, and thank-you artwork. Storybook fox and hedgehog illustrations contain no squirrels; the editable welcome copy and visible start hotspot use existing app roles. Screen-focused Thanksgiving themes can be selected without a print overlay. App-shell cache bumped to v97.
 

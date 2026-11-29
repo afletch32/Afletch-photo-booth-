@@ -176,6 +176,12 @@ test("setup section state updates button and panel accessibility attributes", ()
     "existing section state should continue to drive visibility"
   );
   assert.ok(
+    appScript.includes('const SETUP_SECTION_STORAGE_KEY = "photoboothActiveSetupSection";') &&
+      appScript.includes("localStorage.getItem(SETUP_SECTION_STORAGE_KEY)") &&
+      appScript.includes("localStorage.setItem(SETUP_SECTION_STORAGE_KEY, nextSection)"),
+    "the setup screen should resume its last section on this device"
+  );
+  assert.ok(
     appScript.includes("panel.hidden = !show;") &&
       appScript.includes('panel.setAttribute("aria-hidden", show ? "false" : "true")'),
     "inactive setup panels should leave the layout and expose their state to assistive technology"
