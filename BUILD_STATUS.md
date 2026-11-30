@@ -15,10 +15,10 @@
 
 - Current goal: Show which camera is active and explain that camera selection is device-local.
 - Done: Added a Capture setup camera status panel that identifies the live camera when browser labels are available and explains local camera selection.
-- In progress: Release to Pages and verify the live status panel.
-- Next steps: Deploy the scoped change and confirm production serves app-shell cache v101.
-- Validation: Unit suite passes (319/319). Focused camera status browser check passes (1/1).
-- Release: Pending.
+- In progress: Record the successful production release.
+- Next steps: None; confirm the status-only Pages deployment after this update.
+- Validation: Unit suite passes (319/319). Focused camera status browser check passes (1/1). Live production Capture screen shows the new device-local camera panel.
+- Release: Feature commit `128626a` is pushed to `main`; Cloudflare Pages deployment `8e563653-ef38-4f51-84f5-c8de5d741274` is active. Production serves app-shell cache `v101` and returns HTTP 200.
 - Known bugs/blockers: Some browsers hide camera labels; in that case the panel uses a neutral “Camera detected” label.
 - Important decisions: Continue using the browser/device selected camera. Do not sync physical camera selection with event settings.
 
