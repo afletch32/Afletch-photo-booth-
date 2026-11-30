@@ -44,7 +44,28 @@ export function createEventPersistenceModule(__appRuntimeContext) {
     if (id) __appRuntimeContext.activeSessionTextDetails = {};
     if (__appRuntimeContext.DOM.eventProfileSelect) __appRuntimeContext.DOM.eventProfileSelect.value = id || "";
     __appRuntimeContext.updateStaffPrintQueueUrl();
+    if (id) {
+      const events = getStoredEvents();
+      const active = events.find((event) => event && event.id === id);
+      if (active && active.captureSettings) {
+        __appRuntimeContext.applyEventCaptureSettings(active.captureSettings);
+      } else if (active && !options.skipRemoteSync) {
+        active.captureSettings = { ...__appRuntimeContext.readCaptureSettings(), updatedAt: new Date().toISOString() };
+        setStoredEvents(events);
+      }
+    }
     if (!options.skipRemoteSync) __appRuntimeContext.scheduleEventsRemoteSync();
+  }
+
+  function updateActiveEventCaptureSettings(captureSettings) {
+    const id = getActiveEventId();
+    if (!id || !captureSettings || typeof captureSettings !== "object") return false;
+    const events = getStoredEvents();
+    const active = events.find((event) => event && event.id === id);
+    if (!active) return false;
+    active.captureSettings = { ...(active.captureSettings || {}), ...captureSettings };
+    setStoredEvents(events);
+    return true;
   }
 
   function getActiveEvent() {
@@ -1167,6 +1188,7 @@ export function createEventPersistenceModule(__appRuntimeContext) {
     setStoredEvents,
     getActiveEventId,
     setActiveEventId,
+    updateActiveEventCaptureSettings,
     getActiveEvent,
     ensureEventOverrides,
     getActiveEventOverrides,

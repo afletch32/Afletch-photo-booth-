@@ -1,4 +1,72 @@
 export function createCaptureSettingsModule(__appRuntimeContext) {
+  let applyingEventCaptureSettings = false;
+
+  function readCaptureSettings() {
+    return {
+      livePhoto: getLivePhotoEnabled(),
+      allowRetakes: getAllowRetakes(),
+      recordingMode: __appRuntimeContext.getRecordingModeEnabled(),
+      instantCapture: getInstantCaptureEnabled(),
+      countdownFiveSeconds: getCountdownFiveSecondsEnabled(),
+      themeSounds: getThemeSoundsEnabled(),
+      lowLight: getLowLightEnabled(),
+      greenScreen: getGreenScreenEnabled(),
+      aiBackground: getAiBackgroundEnabled(),
+      setupLaunchMode: __appRuntimeContext.setupLaunchMode === "strip" ? "strip" : "single_photo",
+    };
+  }
+
+  function saveActiveEventCaptureSettings() {
+    if (applyingEventCaptureSettings || !__appRuntimeContext.getActiveEvent()) return;
+    __appRuntimeContext.updateActiveEventCaptureSettings({ ...readCaptureSettings(), updatedAt: new Date().toISOString() });
+  }
+
+  function applyEventCaptureSettings(settings) {
+    if (!settings || typeof settings !== "object") return false;
+    applyingEventCaptureSettings = true;
+    try {
+      if (typeof settings.livePhoto === "boolean") setLivePhotoEnabled(settings.livePhoto);
+      if (typeof settings.allowRetakes === "boolean") setAllowRetakes(settings.allowRetakes);
+      if (typeof settings.recordingMode === "boolean") __appRuntimeContext.setRecordingModeEnabled(settings.recordingMode);
+      if (typeof settings.instantCapture === "boolean") setInstantCaptureEnabled(settings.instantCapture);
+      if (typeof settings.countdownFiveSeconds === "boolean") setCountdownFiveSecondsEnabled(settings.countdownFiveSeconds);
+      if (typeof settings.themeSounds === "boolean") setThemeSoundsEnabled(settings.themeSounds);
+      if (typeof settings.lowLight === "boolean") setLowLightEnabled(settings.lowLight);
+      const aiBackground = settings.aiBackground === true;
+      if (typeof settings.greenScreen === "boolean") setGreenScreenEnabled(aiBackground ? false : settings.greenScreen);
+      if (typeof settings.aiBackground === "boolean") setAiBackgroundEnabled(aiBackground);
+      if (settings.setupLaunchMode === "strip" || settings.setupLaunchMode === "single_photo") {
+        __appRuntimeContext.setSetupLaunchMode(settings.setupLaunchMode);
+      }
+      const dom = __appRuntimeContext.DOM;
+      if (dom.livePhotoToggle) dom.livePhotoToggle.checked = getLivePhotoEnabled();
+      if (dom.allowRetakes) dom.allowRetakes.checked = getAllowRetakes();
+      if (dom.recordingModeToggle) dom.recordingModeToggle.checked = __appRuntimeContext.getRecordingModeEnabled();
+      [dom.instantCaptureToggle, dom.boothInstantCaptureToggle].filter(Boolean).forEach((el) => { el.checked = getInstantCaptureEnabled(); });
+      if (dom.countdownFiveToggle) dom.countdownFiveToggle.checked = getCountdownFiveSecondsEnabled();
+      if (dom.themeSoundToggle) dom.themeSoundToggle.checked = getThemeSoundsEnabled();
+      if (dom.lowLightToggle) dom.lowLightToggle.checked = getLowLightEnabled();
+      if (dom.greenScreenToggle) dom.greenScreenToggle.checked = getGreenScreenEnabled();
+      if (dom.aiBackgroundToggle) dom.aiBackgroundToggle.checked = getAiBackgroundEnabled();
+      if (aiBackground) {
+        __appRuntimeContext.loadSelfieSegmentationLibrary().catch(() => {
+          if (dom.aiBackgroundToggle) dom.aiBackgroundToggle.checked = false;
+          try { localStorage.setItem("photoboothAiBackground", "false"); } catch (_) {}
+          __appRuntimeContext.showToast("AI background is unavailable on this device.");
+        });
+      }
+      if (!getLivePhotoEnabled() && __appRuntimeContext.mode === "live-photo") __appRuntimeContext.setMode("still-photo");
+      __appRuntimeContext.syncRecordingModeAvailability();
+      __appRuntimeContext.syncBoothModeButtons();
+      __appRuntimeContext.syncWelcomeModeButtons();
+      __appRuntimeContext.syncCaptureStatusIndicators();
+      __appRuntimeContext.syncOverlayPreviewSurface({ mode: "live" });
+    } finally {
+      applyingEventCaptureSettings = false;
+    }
+    return true;
+  }
+
   function setupOfflineControls() {
     if (__appRuntimeContext.DOM.offlineModeToggle) {
       __appRuntimeContext.DOM.offlineModeToggle.checked = __appRuntimeContext.getOfflinePref();
@@ -47,6 +115,7 @@ export function createCaptureSettingsModule(__appRuntimeContext) {
     try {
       localStorage.setItem("photoboothLivePhoto", enabled ? "true" : "false");
     } catch (_) {}
+    saveActiveEventCaptureSettings();
   }
 
   function setupLivePhotoToggle() {
@@ -82,6 +151,7 @@ export function createCaptureSettingsModule(__appRuntimeContext) {
     if (__appRuntimeContext.DOM.reviewRetakeBtn) {
       __appRuntimeContext.DOM.reviewRetakeBtn.style.display = __appRuntimeContext.allowRetake ? "" : "none";
     }
+    saveActiveEventCaptureSettings();
   }
 
   function setupAllowRetakesToggle() {
@@ -100,6 +170,7 @@ export function createCaptureSettingsModule(__appRuntimeContext) {
     __appRuntimeContext.DOM.recordingModeToggle.addEventListener("change", () => {
       __appRuntimeContext.setRecordingModeEnabled(__appRuntimeContext.DOM.recordingModeToggle.checked);
       __appRuntimeContext.syncRecordingModeAvailability();
+      saveActiveEventCaptureSettings();
     });
   }
 
@@ -118,6 +189,7 @@ export function createCaptureSettingsModule(__appRuntimeContext) {
         enabled ? "true" : "false"
       );
     } catch (_) {}
+    saveActiveEventCaptureSettings();
   }
 
   function setupInstantCaptureToggle() {
@@ -139,6 +211,7 @@ export function createCaptureSettingsModule(__appRuntimeContext) {
         setInstantCaptureEnabled(enabled);
         syncInstantCaptureToggles(enabled);
         __appRuntimeContext.syncCaptureStatusIndicators();
+        saveActiveEventCaptureSettings();
       });
     });
   }
@@ -158,6 +231,7 @@ export function createCaptureSettingsModule(__appRuntimeContext) {
         enabled ? "true" : "false"
       );
     } catch (_) {}
+    saveActiveEventCaptureSettings();
   }
 
   function setupCountdownFiveToggle() {
@@ -180,13 +254,17 @@ export function createCaptureSettingsModule(__appRuntimeContext) {
     try {
       localStorage.setItem(__appRuntimeContext.THEME_SOUND_STORAGE_KEY, enabled ? "true" : "false");
     } catch (_) {}
-    if (enabled) return;
+    if (enabled) {
+      saveActiveEventCaptureSettings();
+      return;
+    }
     __appRuntimeContext.boothAudioEnabled = false;
     if (__appRuntimeContext.boothThemeAudio) {
       __appRuntimeContext.boothThemeAudio.pause();
       __appRuntimeContext.boothThemeAudio.currentTime = 0;
       __appRuntimeContext.boothThemeAudio = null;
     }
+    saveActiveEventCaptureSettings();
   }
 
   function setupThemeSoundToggle() {
@@ -558,6 +636,7 @@ export function createCaptureSettingsModule(__appRuntimeContext) {
     try {
       localStorage.setItem("photoboothLowLight", enabled ? "true" : "false");
     } catch (_) {}
+    saveActiveEventCaptureSettings();
   }
 
   function setupLowLightToggle() {
@@ -581,6 +660,7 @@ export function createCaptureSettingsModule(__appRuntimeContext) {
     try {
       localStorage.setItem("photoboothGreenScreen", enabled ? "true" : "false");
     } catch (_) {}
+    saveActiveEventCaptureSettings();
   }
 
   function setupGreenScreenToggle() {
@@ -605,6 +685,13 @@ export function createCaptureSettingsModule(__appRuntimeContext) {
     try {
       localStorage.setItem("photoboothAiBackground", enabled ? "true" : "false");
     } catch (_) {}
+    saveActiveEventCaptureSettings();
+  }
+
+  function applyActiveEventCaptureSettings() {
+    const active = __appRuntimeContext.getActiveEvent();
+    if (active && active.captureSettings) return applyEventCaptureSettings(active.captureSettings);
+    return false;
   }
 
   function setupAiBackgroundToggle() {
@@ -786,6 +873,10 @@ export function createCaptureSettingsModule(__appRuntimeContext) {
   }
 
   return {
+    readCaptureSettings,
+    applyEventCaptureSettings,
+    applyActiveEventCaptureSettings,
+    saveActiveEventCaptureSettings,
     setupOfflineControls,
     getLivePhotoEnabled,
     setLivePhotoEnabled,

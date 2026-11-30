@@ -13,13 +13,14 @@
 
 # Build status
 
-- Current goal: Resume the booth on the last setup section used on this device.
-- Done: Capture preferences, event profiles, and theme selection already persist locally or in saved events. Setup section selection now persists per device and restores on reload; invalid stored sections fall back safely.
-- In progress: None.
-- Validation: Full unit suite passes (314/314). Live production browser confirms Capture remains selected after reloading.
-- Release: Commit `37f0b29` is pushed to `main`; Cloudflare Pages production deployment `d3e1c920-f10d-48b0-a13f-ad373fa0fb23` is active. Production serves app-shell cache `v99`.
-- Known bugs/blockers: This setup position is device-local; it does not sync between Mac and iPad.
-- Important decisions: Preserve existing per-device preference storage; do not create a second cross-device settings store.
+- Current goal: Sync guest capture preferences with each saved event across devices.
+- Done: Added event-scoped preference snapshots with timestamps, local camera-specific preferences remain device-local, and remote preference merges use the newest timestamp. Legacy events are seeded when explicitly selected.
+- In progress: Production release and live confirmation.
+- Next steps: Commit and push the scoped changes, deploy, and verify the live app shell.
+- Validation: Unit suite passes (317/317). Focused event-switch/reload browser check passes (1/1). Full browser run: 76 passed, 11 failed, 18 skipped; failures are existing test timeouts and stale Hawks asset-count expectations, separate from this feature.
+- Release: Pending.
+- Known bugs/blockers: AI background removal still depends on the device successfully loading its existing segmentation library; camera zoom and hardware selection remain device-local.
+- Important decisions: Reuse the existing `/api/events` store; do not add a separate settings backend. Keep zoom and camera selection local to the device.
 
 - Thanksgiving theme (2026-11-25): Added the Harvest Afterglow booth theme with portrait and landscape idle, photo-choice, live-preview background, share, and thank-you artwork. The editable welcome title/prompt and artwork hotspot behavior use existing app roles. App-shell cache bumped to v96.
 - Family Thanksgiving theme (2026-11-25): Added Harvest Pals with matching portrait and landscape idle, photo-choice, live-preview background, share, and thank-you artwork. Storybook fox and hedgehog illustrations contain no squirrels; the editable welcome copy and visible start hotspot use existing app roles. Screen-focused Thanksgiving themes can be selected without a print overlay. App-shell cache bumped to v97.

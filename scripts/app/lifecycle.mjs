@@ -84,6 +84,7 @@ export function createLifecycleModule(__appRuntimeContext) {
     __appRuntimeContext.setupLowLightToggle();
     __appRuntimeContext.setupGreenScreenToggle();
     __appRuntimeContext.setupAiBackgroundToggle();
+    __appRuntimeContext.applyActiveEventCaptureSettings();
     __appRuntimeContext.setupBeautyPresetEditor();
     __appRuntimeContext.setupCameraZoomControls();
     __appRuntimeContext.setupEditModeControls();

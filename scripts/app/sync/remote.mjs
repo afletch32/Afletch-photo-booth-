@@ -1,3 +1,5 @@
+import { mergeEventCaptureSettings } from "../events/capture-settings-merge.mjs";
+
 export function createRemoteModule(__appRuntimeContext) {
   function resolveRemoteSyncOverride() {
     try {
@@ -130,13 +132,19 @@ export function createRemoteModule(__appRuntimeContext) {
         updateSyncStatus("Using local events");
         return;
       }
-      __appRuntimeContext.setStoredEvents(remote.events, { skipRemoteSync: true });
+      const events = mergeEventCaptureSettings(remote.events, local.events);
+      const localWon = events.some((event) => {
+        const localEvent = local.events.find((candidate) => candidate && candidate.id === event?.id);
+        return localEvent?.captureSettings && localEvent.captureSettings === event?.captureSettings;
+      });
+      __appRuntimeContext.setStoredEvents(events, { skipRemoteSync: true });
       const resolvedActiveId =
         remote.activeEventId &&
         remote.events.some((event) => event && event.id === remote.activeEventId)
           ? remote.activeEventId
           : "";
       __appRuntimeContext.setActiveEventId(resolvedActiveId, { skipRemoteSync: true });
+      if (localWon) scheduleEventsRemoteSync();
       __appRuntimeContext.populateEventProfileSelect(resolvedActiveId);
       const activeEvent = __appRuntimeContext.getActiveEvent();
       __appRuntimeContext.syncEventPrintPriceInput();
@@ -178,10 +186,25 @@ export function createRemoteModule(__appRuntimeContext) {
   async function syncEventsRemote() {
     if (!canSyncRemote()) return false;
     try {
+      const local = getStoredEventsPayload();
+      let remote = { events: [] };
+      try {
+        const current = await fetch("/api/events", { cache: "no-store" });
+        if (current.ok) remote = normalizeEventsRemotePayload(await current.json());
+      } catch (_) {}
+      const events = mergeEventCaptureSettings(local.events, remote.events);
+      const payload = { ...local, events };
+      if (events.some((event) => {
+        const prior = local.events.find((candidate) => candidate && candidate.id === event?.id);
+        return event?.captureSettings && event.captureSettings !== prior?.captureSettings;
+      })) {
+        __appRuntimeContext.setStoredEvents(events, { skipRemoteSync: true });
+        __appRuntimeContext.applyActiveEventCaptureSettings();
+      }
       const response = await fetch("/api/events", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(getStoredEventsPayload()),
+        body: JSON.stringify(payload),
       });
       return response.ok;
     } catch (_) {

@@ -137,6 +137,7 @@ export function createNavigationModule(__appRuntimeContext) {
     } catch (_) {}
     syncSetupLaunchModeUi();
     updateLaunchSummary();
+    __appRuntimeContext.saveActiveEventCaptureSettings();
   }
 
   function syncSetupLaunchModeUi() {
