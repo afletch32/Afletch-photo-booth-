@@ -15,10 +15,10 @@
 
 - Current goal: Sync guest capture preferences with each saved event across devices.
 - Done: Added event-scoped preference snapshots with timestamps, local camera-specific preferences remain device-local, and remote preference merges use the newest timestamp. Legacy events are seeded when explicitly selected.
-- In progress: Production release and live confirmation.
-- Next steps: Commit and push the scoped changes, deploy, and verify the live app shell.
+- In progress: Record the successful production release.
+- Next steps: None; verify the final Pages deployment after this status update.
 - Validation: Unit suite passes (317/317). Focused event-switch/reload browser check passes (1/1). Full browser run: 76 passed, 11 failed, 18 skipped; failures are existing test timeouts and stale Hawks asset-count expectations, separate from this feature.
-- Release: Pending.
+- Release: Code commit `492b5f3` is pushed to `main`; Cloudflare Pages production deployment `3f1d711c-088a-4172-a89b-fb72ac8adb61` is active. Production serves app-shell cache `v100` and returns HTTP 200.
 - Known bugs/blockers: AI background removal still depends on the device successfully loading its existing segmentation library; camera zoom and hardware selection remain device-local.
 - Important decisions: Reuse the existing `/api/events` store; do not add a separate settings backend. Keep zoom and camera selection local to the device.
 
