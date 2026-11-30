@@ -1,4 +1,35 @@
+import { describeCameraDevice } from "./camera-device-status.mjs";
+
 export function createImagingModule(__appRuntimeContext) {
+  function updateCameraDeviceStatus(stream, isTestStream = false) {
+    const name = __appRuntimeContext.DOM.captureCameraName;
+    const type = __appRuntimeContext.DOM.captureCameraType;
+    if (!name || !type) return;
+    if (isTestStream) {
+      name.textContent = "Booth test camera";
+      type.textContent = "Preview only";
+      return;
+    }
+    const track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+    if (!track || track.readyState !== "live") {
+      name.textContent = "Camera not started";
+      type.textContent = "Start Camera to identify the active device.";
+      return;
+    }
+    const settings = typeof track.getSettings === "function" ? track.getSettings() : {};
+    const devices = navigator.mediaDevices && navigator.mediaDevices.enumerateDevices
+      ? navigator.mediaDevices.enumerateDevices().catch(() => [])
+      : Promise.resolve([]);
+    Promise.resolve(devices).then((allDevices) => {
+      if (__appRuntimeContext.stream !== stream) return;
+      const matched = (allDevices || []).find((device) => device.deviceId && device.deviceId === settings.deviceId);
+      const result = describeCameraDevice(track.label || matched?.label || "");
+      name.textContent = result.name;
+      type.textContent = result.type;
+    });
+    track.addEventListener?.("ended", () => updateCameraDeviceStatus(null));
+  }
+
   async function processCanvasThroughImagingPipeline(sourceCanvas) {
     if (!sourceCanvas) return sourceCanvas;
     let processed = __appRuntimeContext.applySelectedFilterToCanvas(sourceCanvas);
@@ -1110,6 +1141,7 @@ export function createImagingModule(__appRuntimeContext) {
       return false;
     }
     __appRuntimeContext.stream = testStream;
+    updateCameraDeviceStatus(testStream, true);
     if (__appRuntimeContext.DOM.videoContainer) {
       __appRuntimeContext.DOM.videoContainer.dataset.boothTestCamera = "true";
     }
@@ -1178,6 +1210,7 @@ export function createImagingModule(__appRuntimeContext) {
       if (__appRuntimeContext.stream) {
         // Camera already available; only proceed to booth if requested
         startLiveImagingPipeline();
+        updateCameraDeviceStatus(__appRuntimeContext.stream);
         if (autoStartBooth) startBoothFlow();
         __appRuntimeContext.showToast("Camera is ready");
         __appRuntimeContext.isStartingCamera = false;
@@ -1212,6 +1245,7 @@ export function createImagingModule(__appRuntimeContext) {
         .getUserMedia({ video: true, audio: false })
         .then((s) => {
           __appRuntimeContext.stream = s;
+          updateCameraDeviceStatus(s);
           if (__appRuntimeContext.DOM.video) {
             __appRuntimeContext.DOM.video.srcObject = s;
             __appRuntimeContext.DOM.video.style.transform = "";

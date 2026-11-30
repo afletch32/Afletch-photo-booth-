@@ -314,6 +314,14 @@
 
             <section class="setup-flow-card">
               <h3>Camera Quality</h3>
+              <div class="capture-camera-status" aria-live="polite">
+                <div>
+                  <span class="capture-camera-label">Active camera</span>
+                  <strong id="captureCameraName">Camera not started</strong>
+                </div>
+                <span id="captureCameraType" class="capture-camera-type">Start Camera to identify the active device.</span>
+                <p>Camera choice stays on this Mac or iPad. This booth uses the camera selected by your browser or device settings; it does not sync with the event.</p>
+              </div>
               <div class="capture-settings-grid">
                 <label style="display:inline-flex; align-items:center; gap:8px; margin:0;">
                   <input type="checkbox" id="lowLightToggle">

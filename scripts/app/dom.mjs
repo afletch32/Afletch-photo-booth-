@@ -3,6 +3,8 @@ export function createDOMCache() {
   adminScreen: document.getElementById("adminScreen"),
   setupStatus: document.getElementById("setupStatus"),
   statusCamera: document.getElementById("statusCamera"),
+  captureCameraName: document.getElementById("captureCameraName"),
+  captureCameraType: document.getElementById("captureCameraType"),
   statusUpload: document.getElementById("statusUpload"),
   statusSync: document.getElementById("statusSync"),
   statusQueue: document.getElementById("statusQueue"),

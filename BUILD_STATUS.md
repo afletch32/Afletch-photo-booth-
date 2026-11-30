@@ -13,14 +13,16 @@
 
 # Build status
 
-- Current goal: Sync guest capture preferences with each saved event across devices.
-- Done: Added event-scoped preference snapshots with timestamps, local camera-specific preferences remain device-local, and remote preference merges use the newest timestamp. Legacy events are seeded when explicitly selected.
-- In progress: Record the successful production release.
-- Next steps: None; verify the final Pages deployment after this status update.
-- Validation: Unit suite passes (317/317). Focused event-switch/reload browser check passes (1/1). Full browser run: 76 passed, 11 failed, 18 skipped; failures are existing test timeouts and stale Hawks asset-count expectations, separate from this feature.
-- Release: Code commit `492b5f3` is pushed to `main`; Cloudflare Pages production deployment `3f1d711c-088a-4172-a89b-fb72ac8adb61` is active. Production serves app-shell cache `v100` and returns HTTP 200.
-- Known bugs/blockers: AI background removal still depends on the device successfully loading its existing segmentation library; camera zoom and hardware selection remain device-local.
-- Important decisions: Reuse the existing `/api/events` store; do not add a separate settings backend. Keep zoom and camera selection local to the device.
+- Current goal: Show which camera is active and explain that camera selection is device-local.
+- Done: Added a Capture setup camera status panel that identifies the live camera when browser labels are available and explains local camera selection.
+- In progress: Release to Pages and verify the live status panel.
+- Next steps: Deploy the scoped change and confirm production serves app-shell cache v101.
+- Validation: Unit suite passes (319/319). Focused camera status browser check passes (1/1).
+- Release: Pending.
+- Known bugs/blockers: Some browsers hide camera labels; in that case the panel uses a neutral “Camera detected” label.
+- Important decisions: Continue using the browser/device selected camera. Do not sync physical camera selection with event settings.
+
+- Saved-event capture settings release (2026-11-29): Guest capture preferences now restore per saved event across devices using timestamped snapshots in `/api/events`. Zoom and camera selection remain device-local. Unit suite passed (317/317); focused browser check passed (1/1). Commit `492b5f3` shipped in production deployment `cafdcc31-4821-40a5-9f28-179819cfca85`, app-shell cache v100.
 
 - Thanksgiving theme (2026-11-25): Added the Harvest Afterglow booth theme with portrait and landscape idle, photo-choice, live-preview background, share, and thank-you artwork. The editable welcome title/prompt and artwork hotspot behavior use existing app roles. App-shell cache bumped to v96.
 - Family Thanksgiving theme (2026-11-25): Added Harvest Pals with matching portrait and landscape idle, photo-choice, live-preview background, share, and thank-you artwork. Storybook fox and hedgehog illustrations contain no squirrels; the editable welcome copy and visible start hotspot use existing app roles. Screen-focused Thanksgiving themes can be selected without a print overlay. App-shell cache bumped to v97.

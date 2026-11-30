@@ -1,5 +1,5 @@
 // Bump these to force one-time invalidation when changing strategies.
-const APP_SHELL_CACHE = "pb-app-shell-v100";
+const APP_SHELL_CACHE = "pb-app-shell-v101";
 const RUNTIME_CACHE = "pb-runtime-v5";
 const SHARE_CACHE = "pb-share-v1";
 const OFFLINE_ASSETS_CACHE = "pb-offline-assets-v1";
@@ -31,6 +31,7 @@ const APP_SHELL_ASSETS = [
   "scripts/app/booth/viewport.mjs",
   "scripts/app/booth/rendering.mjs",
   "scripts/app/booth/imaging.mjs",
+  "scripts/app/booth/camera-device-status.mjs",
   "scripts/app/booth/capture-flow.mjs",
   "scripts/app/setup/session-assets.mjs",
   "scripts/app/setup/theme-picker.mjs",
