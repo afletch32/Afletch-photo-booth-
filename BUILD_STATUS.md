@@ -13,6 +13,8 @@
 
 # Build status
 
+- Deployment automation (2026-12-01): Added a GitHub Actions workflow to deploy the `main` branch to Cloudflare Pages and support manual runs. It skips with a clear notice until the repository has the one-time `CLOUDFLARE_API_TOKEN` secret.
+
 - Double-strip template text (2026-12-01): Adding text to a double-column print template creates matching left/right boxes. Wording and typography stay linked, and dragging either box keeps both in the same relative position on their strips. App-shell cache bumped to v104.
 
 - Template editor preview refinement (2026-12-01): Template text preview now composites sample portraits through the selected template's photo slots before foreground artwork, and zero-percent text positions survive normalization and reload. App-shell cache bumped to v103.
