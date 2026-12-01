@@ -123,6 +123,7 @@ export function normalizeTemplateTextField(field = {}) {
     color: cleanText(field.color),
     align: normalizeKey(field.align) || "center",
     uppercase: field.uppercase === true,
+    ...(cleanText(field.pairId) ? { pairId: cleanText(field.pairId) } : {}),
   };
 }
 

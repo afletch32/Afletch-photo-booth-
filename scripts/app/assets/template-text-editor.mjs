@@ -71,6 +71,17 @@ export function createTemplateTextEditorModule(runtime) {
       TEMPLATE_TEXT_SOURCES.find(([key]) => key === field.key)?.[1] || field.key;
   }
 
+  function isDoubleStripTemplate() {
+    const raw = asset?.raw && typeof asset.raw === "object" ? asset.raw : {};
+    return runtime.normalizeTemplateLayout(asset?.layout || raw.layout) === "double_column";
+  }
+
+  function fieldStripLabel(field) {
+    if (!isDoubleStripTemplate()) return "";
+    const xPct = Number.isFinite(field.xPct) ? field.xPct : Number(field.x || 0) / naturalWidth;
+    return xPct < 0.5 ? " · Left strip" : " · Right strip";
+  }
+
   function renderFieldList() {
     const list = runtime.DOM.templateTextFieldList;
     if (!list) return;
@@ -80,7 +91,7 @@ export function createTemplateTextEditorModule(runtime) {
       button.type = "button";
       button.className = "template-text-field-option";
       button.classList.toggle("selected", index === selectedIndex);
-      button.textContent = TEMPLATE_TEXT_SOURCES.find(([key]) => key === field.key)?.[1] || field.key;
+      button.textContent = `${TEMPLATE_TEXT_SOURCES.find(([key]) => key === field.key)?.[1] || field.key}${fieldStripLabel(field)}`;
       button.addEventListener("click", () => {
         selectedIndex = index;
         renderEditor();
@@ -186,11 +197,13 @@ export function createTemplateTextEditorModule(runtime) {
 
   function addField() {
     const theme = runtime.activeTheme || {};
-    const field = {
+    const isDoubleStrip = isDoubleStripTemplate();
+    const row = isDoubleStrip ? Math.floor(fields.length / 2) : fields.length;
+    const yPct = Math.max(0.05, 0.82 - row * 0.12);
+    const baseField = {
       key: runtime.DOM.templateTextNewSource.value,
-      xPct: 0.1,
-      yPct: Math.max(0.05, 0.82 - fields.length * 0.12),
-      wPct: 0.8,
+      yPct,
+      wPct: isDoubleStrip ? 0.4 : 0.8,
       hPct: 0.1,
       fontFamily: theme.fontHeading || theme.font || "serif",
       fontWeight: "600",
@@ -199,7 +212,15 @@ export function createTemplateTextEditorModule(runtime) {
       color: theme.accent2 && /^#[0-9a-f]{6}$/i.test(theme.accent2) ? theme.accent2 : "#ffffff",
       align: "center",
     };
-    fields.push(field);
+    if (isDoubleStrip) {
+      const pairId = `double-strip-${Date.now()}-${fields.length}`;
+      fields.push(
+        { ...baseField, xPct: 0.05, pairId },
+        { ...baseField, xPct: 0.55, pairId }
+      );
+    } else {
+      fields.push({ ...baseField, xPct: 0.1 });
+    }
     selectedIndex = fields.length - 1;
     renderEditor();
   }
@@ -207,13 +228,18 @@ export function createTemplateTextEditorModule(runtime) {
   function updateSelectedFromControls() {
     const field = fields[selectedIndex];
     if (!field) return;
-    field.key = runtime.DOM.templateTextSource.value;
-    field.fontFamily = runtime.DOM.templateTextFont.value.trim();
-    field.fontSize = Math.max(8, Number(runtime.DOM.templateTextSize.value) || 48);
-    field.minFontSize = Math.max(8, Math.min(field.fontSize, Math.round(field.fontSize * 0.6)));
-    field.color = runtime.DOM.templateTextColor.value;
-    field.fontWeight = runtime.DOM.templateTextWeight.value;
-    field.align = runtime.DOM.templateTextAlign.value;
+    const linkedFields = field.pairId
+      ? fields.filter((candidate) => candidate.pairId === field.pairId)
+      : [field];
+    linkedFields.forEach((candidate) => {
+      candidate.key = runtime.DOM.templateTextSource.value;
+      candidate.fontFamily = runtime.DOM.templateTextFont.value.trim();
+      candidate.fontSize = Math.max(8, Number(runtime.DOM.templateTextSize.value) || 48);
+      candidate.minFontSize = Math.max(8, Math.min(candidate.fontSize, Math.round(candidate.fontSize * 0.6)));
+      candidate.color = runtime.DOM.templateTextColor.value;
+      candidate.fontWeight = runtime.DOM.templateTextWeight.value;
+      candidate.align = runtime.DOM.templateTextAlign.value;
+    });
     renderFieldList();
     renderPreview();
   }
@@ -224,7 +250,21 @@ export function createTemplateTextEditorModule(runtime) {
     const canvas = runtime.DOM.templateTextCanvas;
     const canvasRect = runtime.DOM.templateTextCanvas.getBoundingClientRect();
     const field = fields[selectedIndex];
-    dragStart = { x: event.clientX, y: event.clientY, xPct: field.xPct, yPct: field.yPct, width: canvasRect.width, height: canvasRect.height };
+    const linkedFields = field.pairId
+      ? fields.filter((candidate) => candidate.pairId === field.pairId)
+      : [field];
+    const pairX = Math.min(...linkedFields.map((candidate) => candidate.xPct ?? 0));
+    dragStart = {
+      x: event.clientX,
+      y: event.clientY,
+      xPct: pairX,
+      yPct: field.yPct,
+      width: canvasRect.width,
+      height: canvasRect.height,
+      linkedIndices: linkedFields.map((candidate) => fields.indexOf(candidate)),
+      pairOffsets: linkedFields.map((candidate) => (candidate.xPct ?? 0) - pairX),
+      maxX: field.pairId ? Math.max(0, 0.5 - field.wPct) : 1 - field.wPct,
+    };
     canvas.setPointerCapture(event.pointerId);
     canvas.addEventListener("pointermove", moveField);
     canvas.addEventListener("pointerup", endDrag, { once: true });
@@ -235,14 +275,23 @@ export function createTemplateTextEditorModule(runtime) {
 
   function moveField(event) {
     if (!dragStart) return;
-    const field = fields[selectedIndex];
-    field.xPct = Math.max(0, Math.min(1 - field.wPct, dragStart.xPct + (event.clientX - dragStart.x) / dragStart.width));
-    field.yPct = Math.max(0, Math.min(1 - field.hPct, dragStart.yPct + (event.clientY - dragStart.y) / dragStart.height));
-    const node = runtime.DOM.templateTextCanvas.querySelector(`[data-field-index="${selectedIndex}"]`);
-    if (node) {
-      node.style.left = `${field.xPct * 100}%`;
-      node.style.top = `${field.yPct * 100}%`;
-    }
+    const deltaX = (event.clientX - dragStart.x) / dragStart.width;
+    const nextX = Math.max(0, Math.min(dragStart.maxX, dragStart.xPct + deltaX));
+    const linkedIndices = dragStart.linkedIndices || [selectedIndex];
+    linkedIndices.forEach((index, linkedIndex) => {
+      const field = fields[index];
+      if (!field) return;
+      field.xPct = nextX + (dragStart.pairOffsets?.[linkedIndex] || 0);
+      field.yPct = Math.max(
+        0,
+        Math.min(1 - field.hPct, dragStart.yPct + (event.clientY - dragStart.y) / dragStart.height)
+      );
+      const node = runtime.DOM.templateTextCanvas.querySelector(`[data-field-index="${index}"]`);
+      if (node) {
+        node.style.left = `${field.xPct * 100}%`;
+        node.style.top = `${field.yPct * 100}%`;
+      }
+    });
   }
 
   function endDrag(event) {

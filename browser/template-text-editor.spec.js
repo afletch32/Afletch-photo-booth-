@@ -1,19 +1,14 @@
 const { test, expect } = require("@playwright/test");
 
-test("template text editor previews and positions styled event text", async ({ page }) => {
+test("template text editor creates matching text boxes for double strips", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("photoboothRemoteSync", "false"));
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => !!window.__photoboothTest);
   await page.evaluate(() => {
-    const src = "/assets/themes/eucalyptus-wedding/eucalyptus-wedding-three-photo-strip.png";
-    const photoSlots = [
-      { x: 0.125, y: 0.083, width: 0.75, height: 0.24, sourceIndex: 0 },
-      { x: 0.125, y: 0.354, width: 0.75, height: 0.248, sourceIndex: 1 },
-      { x: 0.125, y: 0.636, width: 0.75, height: 0.237, sourceIndex: 2 },
-    ];
+    const src = "/assets/themes/christmas-kids/templates/christmas-kids-storybook-double-column-strip.png";
     const api = window.__photoboothTest;
     const theme = api.getThemeByKey(api.getSelectedThemeKey());
-    theme.templates = [{ src, name: "Preview strip", layout: "photo_strip_3", photoSlots, textFields: [] }];
+    theme.templates = [{ src, name: "Preview strip", layout: "double_column", textFields: [] }];
     window.__photoboothTest.patchActiveTheme({
       templates: theme.templates,
     });
@@ -22,7 +17,7 @@ test("template text editor previews and positions styled event text", async ({ p
       category: "template",
       name: "Preview template",
       url: src,
-      raw: { src, layout: "photo_strip_3", photoSlots, textFields: [] },
+      raw: { src, layout: "double_column", textFields: [] },
     });
   });
 
@@ -33,30 +28,46 @@ test("template text editor previews and positions styled event text", async ({ p
   await expect(artwork).toHaveAttribute("src", /^data:image\/png/);
   await page.locator("#templateTextAdd").click();
   const field = page.locator(".template-text-preview-field");
-  await expect(field).toContainText("Couple names");
+  await expect(field).toHaveCount(2);
+  await expect(field.nth(0)).toContainText("Couple names");
+  await expect(field.nth(1)).toContainText("Couple names");
+  await expect(page.locator("#templateTextFieldList")).toContainText("Left strip");
+  await expect(page.locator("#templateTextFieldList")).toContainText("Right strip");
 
   await page.locator("#templateTextFont").fill("Georgia");
   await page.locator("#templateTextSize").fill("90");
-  await expect(field).toHaveCSS("font-family", /Georgia/);
-  await expect(field).toHaveCSS("font-size", /\d+px/);
+  await expect(field.nth(0)).toHaveCSS("font-family", /Georgia/);
+  await expect(field.nth(1)).toHaveCSS("font-family", /Georgia/);
+  await expect(field.nth(1)).toHaveCSS("font-size", /\d+px/);
 
-  await field.scrollIntoViewIfNeeded();
-  const box = await field.boundingBox();
+  const firstField = field.nth(0);
+  await firstField.scrollIntoViewIfNeeded();
+  const box = await firstField.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   const canvasBox = await page.locator("#templateTextCanvas").boundingBox();
   await page.mouse.move(canvasBox.x, canvasBox.y);
   await page.mouse.up();
-  await expect(field).toHaveCSS("left", "0px");
-  await expect(field).toHaveCSS("top", "0px");
+  await expect(firstField).toHaveCSS("left", "0px");
+  await expect(firstField).toHaveCSS("top", "0px");
+  await expect(field.nth(1)).toHaveCSS("top", "0px");
+  const leftBox = await firstField.boundingBox();
+  const rightBox = await field.nth(1).boundingBox();
+  const previewBox = await page.locator("#templateTextCanvas").boundingBox();
+  expect(Math.abs((rightBox.x - leftBox.x) - previewBox.width / 2)).toBeLessThan(1);
 
   await page.locator("#templateTextSave").click();
   const saved = await page.evaluate((src) => {
     const theme = window.__photoboothTest.getActiveTheme();
     return theme.templates.find((item) => item.src === src)?.textFields || [];
-  }, "/assets/themes/eucalyptus-wedding/eucalyptus-wedding-three-photo-strip.png");
-  expect(saved).toHaveLength(1);
-  expect(saved[0]).toMatchObject({ xPct: 0, yPct: 0 });
+  }, "/assets/themes/christmas-kids/templates/christmas-kids-storybook-double-column-strip.png");
+  expect(saved).toHaveLength(2);
+  expect(saved[0].pairId).toBe(saved[1].pairId);
+  expect(saved[0].key).toBe(saved[1].key);
+  expect(saved[0].fontFamily).toBe("Georgia");
+  expect(saved[1].fontFamily).toBe("Georgia");
+  expect(saved.map((item) => item.xPct)).toEqual([0, 0.5]);
+  expect(saved.every((item) => item.yPct === 0)).toBe(true);
 
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => !!window.__photoboothTest);
@@ -75,7 +86,9 @@ test("template text editor previews and positions styled event text", async ({ p
       return [];
     };
     return visit(api.getThemes());
-  }, "/assets/themes/eucalyptus-wedding/eucalyptus-wedding-three-photo-strip.png");
-  expect(reloaded).toHaveLength(1);
-  expect(reloaded[0]).toMatchObject({ xPct: 0, yPct: 0 });
+  }, "/assets/themes/christmas-kids/templates/christmas-kids-storybook-double-column-strip.png");
+  expect(reloaded).toHaveLength(2);
+  expect(reloaded[0].pairId).toBe(reloaded[1].pairId);
+  expect(reloaded.map((item) => item.xPct)).toEqual([0, 0.5]);
+  expect(reloaded.every((item) => item.yPct === 0)).toBe(true);
 });

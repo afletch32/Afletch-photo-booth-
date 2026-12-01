@@ -42,6 +42,7 @@ test("normalizeTemplateTextFields keeps valid field definitions", async () => {
       hPct: 0.1,
       fontFamily: '"DM Sans", sans-serif',
       fontSize: 36,
+      pairId: "double-strip-1",
     },
     { key: "", xPct: 0.1, yPct: 0.1, wPct: 0.1, hPct: 0.1 },
   ]);
@@ -49,6 +50,7 @@ test("normalizeTemplateTextFields keeps valid field definitions", async () => {
   assert.equal(result.length, 1);
   assert.equal(result[0].key, "couple_names");
   assert.equal(result[0].fontSize, 36);
+  assert.equal(result[0].pairId, "double-strip-1");
 });
 
 test("resolveTemplateTextRect converts percentage-based fields into canvas pixels", async () => {
