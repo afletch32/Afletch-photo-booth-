@@ -891,6 +891,69 @@
     </div>
   </div>
 
+  <div id="templateTextModal" class="hidden template-text-modal" role="dialog" aria-modal="true" aria-labelledby="templateTextTitle">
+    <div class="template-text-panel">
+      <div class="template-text-heading">
+        <div>
+          <h2 id="templateTextTitle">Edit Template Text</h2>
+          <p>Add event details to the artwork. Drag a text box on the preview to position it.</p>
+        </div>
+      </div>
+      <div class="template-text-workspace">
+        <div class="template-text-preview-wrap">
+          <div id="templateTextCanvas" class="template-text-canvas">
+            <img id="templateTextArtwork" alt="Print template preview">
+          </div>
+        </div>
+        <div class="template-text-controls">
+          <div class="template-text-add-row">
+            <label for="templateTextNewSource">Add text</label>
+            <div class="template-text-control-row">
+              <select id="templateTextNewSource">
+                <option value="couple_names">Couple names</option>
+                <option value="partner1">First name</option>
+                <option value="partner2">Second name</option>
+                <option value="birthday_name">Birthday name</option>
+                <option value="expo_company">Company name</option>
+                <option value="event_name">Event name</option>
+                <option value="event_date">Event date</option>
+              </select>
+              <button type="button" id="templateTextAdd" class="primary">Add</button>
+            </div>
+          </div>
+          <div id="templateTextFieldList" class="template-text-field-list" aria-label="Template text fields"></div>
+          <button type="button" id="templateTextRemove" class="template-text-remove">Remove selected text</button>
+          <div class="template-text-properties">
+            <label>Text content
+              <select id="templateTextSource">
+                <option value="couple_names">Couple names</option>
+                <option value="partner1">First name</option>
+                <option value="partner2">Second name</option>
+                <option value="birthday_name">Birthday name</option>
+                <option value="expo_company">Company name</option>
+                <option value="event_name">Event name</option>
+                <option value="event_date">Event date</option>
+              </select>
+            </label>
+            <label>Font family<input id="templateTextFont" type="text" placeholder="Use theme heading font"></label>
+            <div class="template-text-control-row">
+              <label>Size (artwork px)<input id="templateTextSize" type="number" min="8" max="500" step="1"></label>
+              <label>Color<input id="templateTextColor" type="color" value="#ffffff"></label>
+            </div>
+            <div class="template-text-control-row">
+              <label>Weight<select id="templateTextWeight"><option value="400">Regular</option><option value="600">Semi-bold</option><option value="700">Bold</option></select></label>
+              <label>Alignment<select id="templateTextAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="templateTextCancel">Cancel</button>
+        <button type="button" id="templateTextSave" class="primary">Save Template Text</button>
+      </div>
+    </div>
+  </div>
+
     <div id="assetThemeDefaultsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="assetThemeDefaultsTitle">
       <div class="modal-card">
         <h3 id="assetThemeDefaultsTitle">Theme Defaults</h3>

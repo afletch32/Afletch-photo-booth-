@@ -326,6 +326,10 @@ export function createEditorManagementModule(__appRuntimeContext) {
           src: t.src,
           layout: t.layout || "double_column",
           slots: t.slots,
+          photoSlots: t.photoSlots,
+          background: t.background,
+          foreground: t.foreground,
+          textFields: __appRuntimeContext.normalizeTemplateTextFields(t.textFields),
         });
       };
       overrides.templates.forEach((t) =>

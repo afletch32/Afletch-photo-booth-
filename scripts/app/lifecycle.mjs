@@ -291,6 +291,7 @@ export function createLifecycleModule(__appRuntimeContext) {
         getAssetThemeDefaultCount: __appRuntimeContext.getAssetThemeDefaultCount,
         repairCorruptedBackgroundDefaults: __appRuntimeContext.repairCorruptedBackgroundDefaults,
         openAssetThemeDefaultsModal: __appRuntimeContext.openAssetThemeDefaultsModal,
+        openTemplateTextEditor: __appRuntimeContext.openTemplateTextEditor,
         getEffectiveBackgroundList: () => __appRuntimeContext.getEffectiveBackgroundList(__appRuntimeContext.activeTheme),
         getEffectiveOverlayList: () => __appRuntimeContext.getEffectiveOverlayList(__appRuntimeContext.activeTheme),
         getEffectiveTemplateList: () => __appRuntimeContext.getEffectiveTemplateList(__appRuntimeContext.activeTheme),

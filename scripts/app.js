@@ -85,6 +85,7 @@ import { createEventPersistenceModule } from "./app/events/event-persistence.mjs
 import { createOfflineDeliveryModule } from "./app/sharing/offline-delivery.mjs";
 import { createLibrarySyncModule } from "./app/assets/library-sync.mjs";
 import { createLibraryUiModule } from "./app/assets/library-ui.mjs";
+import { createTemplateTextEditorModule } from "./app/assets/template-text-editor.mjs";
 import { createCatalogStorageModule } from "./app/themes/catalog-storage.mjs";
 import { createFontPickerModule } from "./app/themes/font-picker.mjs";
 import { createEditorManagementModule } from "./app/themes/editor-management.mjs";
@@ -146,7 +147,7 @@ const dependencies = {
   validateThemeSoundFile,
 };
 const app = createAppState(dependencies);
-for (const createModule of [createViewportModule, createSessionAssetsModule, createThemePickerModule, createEventProfileModule, createEditorControlsModule, createEventEditorModule, createCaptureSettingsModule, createNavigationModule, createRemoteModule, createServicesModule, createRenderingModule, createImagingModule, createCaptureFlowModule, createFinalOutputModule, createEventPersistenceModule, createOfflineDeliveryModule, createLibrarySyncModule, createLibraryUiModule, createCatalogStorageModule, createFontPickerModule, createEditorManagementModule, createNormalizationModule, createOperationsModule]) {
+for (const createModule of [createViewportModule, createSessionAssetsModule, createThemePickerModule, createEventProfileModule, createEditorControlsModule, createEventEditorModule, createCaptureSettingsModule, createNavigationModule, createRemoteModule, createServicesModule, createRenderingModule, createImagingModule, createCaptureFlowModule, createFinalOutputModule, createEventPersistenceModule, createOfflineDeliveryModule, createLibrarySyncModule, createTemplateTextEditorModule, createLibraryUiModule, createCatalogStorageModule, createFontPickerModule, createEditorManagementModule, createNormalizationModule, createOperationsModule]) {
   Object.assign(app, createModule(app));
 }
 app.startCameraFlow = (...args) => app.startCamera(...args);

@@ -780,6 +780,14 @@ export function createLibraryUiModule(__appRuntimeContext) {
             event.stopPropagation();
             __appRuntimeContext.openOverlaySlotEditor(asset);
           });
+          const templateTextBtn = document.createElement("button");
+          templateTextBtn.type = "button";
+          templateTextBtn.textContent = asset.category === "template" ? "Edit Template Text" : "Edit Photo Text";
+          templateTextBtn.classList.toggle("hidden", asset.category !== "template" && asset.category !== "overlay");
+          templateTextBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            __appRuntimeContext.openTemplateTextEditor(asset);
+          });
           const deleteBtn = document.createElement("button");
           deleteBtn.type = "button";
           deleteBtn.textContent = "Delete from Library";
@@ -804,6 +812,7 @@ export function createLibraryUiModule(__appRuntimeContext) {
           actions.appendChild(greenScreenBtn);
           actions.appendChild(hotspotBtn);
           actions.appendChild(photoWindowBtn);
+          actions.appendChild(templateTextBtn);
           actions.appendChild(currentThemeBtn);
           actions.appendChild(defaultsBtn);
           actions.appendChild(deleteBtn);
