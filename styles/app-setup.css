@@ -977,6 +977,13 @@
       background: #e2e8f0;
     }
 
+    .template-text-preview-note {
+      margin: 10px 0 0;
+      color: #526174;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
     .template-text-canvas {
       position: relative;
       width: min(100%, 620px);

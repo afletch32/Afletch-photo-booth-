@@ -62,6 +62,23 @@ test("resolveTemplateTextRect converts percentage-based fields into canvas pixel
   assert.deepEqual(rect, { x: 120, y: 360, w: 600, h: 270 });
 });
 
+test("zero percentage positions survive normalization and resolve to the canvas edge", async () => {
+  const { normalizeTemplateTextFields, resolveTemplateTextRect } = await loadTemplateTextUtils();
+  const fields = normalizeTemplateTextFields([
+    { key: "event_name", xPct: 0, yPct: 0, wPct: 0.8, hPct: 0.1 },
+  ]);
+
+  assert.equal(fields.length, 1);
+  assert.equal(fields[0].xPct, 0);
+  assert.equal(fields[0].yPct, 0);
+  assert.deepEqual(resolveTemplateTextRect(fields[0], 1200, 1800), {
+    x: 0,
+    y: 0,
+    w: 960,
+    h: 180,
+  });
+});
+
 test("validateCreatePathEventDetails requires names and date for weddings", async () => {
   const { validateCreatePathEventDetails } = await loadTemplateTextUtils();
 

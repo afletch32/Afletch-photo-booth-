@@ -13,6 +13,8 @@
 
 # Build status
 
+- Template editor preview refinement (2026-12-01): Template text preview now composites sample portraits through the selected template's photo slots before foreground artwork, and zero-percent text positions survive normalization and reload. App-shell cache bumped to v103.
+
 - Current goal: Show which camera is active and explain that camera selection is device-local.
 - Done: Added a Capture setup camera status panel that identifies the live camera when browser labels are available and explains local camera selection.
 - In progress: Record the successful production release.

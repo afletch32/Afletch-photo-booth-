@@ -14,6 +14,56 @@ export function createTemplateTextEditorModule(runtime) {
   let selectedIndex = 0;
   let naturalWidth = 1;
   let dragStart = null;
+  let previewRequest = 0;
+
+  function createSamplePhoto() {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f5c99d"/><stop offset="1" stop-color="#b9d5d0"/></linearGradient><linearGradient id="shirt" x2="0" y2="1"><stop stop-color="#467579"/><stop offset="1" stop-color="#273f50"/></linearGradient></defs><rect width="900" height="1200" fill="url(#sky)"/><circle cx="120" cy="185" r="92" fill="#fff5d9" opacity=".65"/><path d="M0 770Q190 610 360 770t330 0q110-110 210-30v460H0Z" fill="#7da59a"/><path d="M0 930q200-120 410-20t490-40v330H0Z" fill="#628d84"/><ellipse cx="450" cy="475" rx="193" ry="224" fill="#7b4f3c"/><path d="M264 452q-40-250 187-267 228 16 190 267-36-75-93-101-145 80-284 101Z" fill="#322a2b"/><ellipse cx="382" cy="490" rx="17" ry="12" fill="#2e2728"/><ellipse cx="520" cy="490" rx="17" ry="12" fill="#2e2728"/><path d="M414 575q37 32 74 0" fill="none" stroke="#8e4c48" stroke-width="13" stroke-linecap="round"/><path d="M176 1200q15-324 274-324t274 324" fill="url(#shirt)"/><text x="450" y="1120" text-anchor="middle" fill="#ffffff" fill-opacity=".72" font-family="sans-serif" font-size="30" letter-spacing="5">SAMPLE PHOTO</text></svg>`;
+    const image = new Image();
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    return image.decode().then(() => {
+      image.__processedByLiveImagingPipeline = true;
+      return image;
+    });
+  }
+
+  function getPreviewTemplate() {
+    const raw = asset.raw && typeof asset.raw === "object" ? asset.raw : {};
+    const src = runtime.getAssetEntrySrc(asset);
+    const photoSlots = Array.isArray(asset.photoSlots) && asset.photoSlots.length
+      ? asset.photoSlots
+      : raw.photoSlots;
+    if (asset.category === "overlay") {
+      const overlay = runtime.normalizeOverlayDefinition({ ...raw, src, photoSlots });
+      return {
+        ...(overlay || {}),
+        src,
+        photoSlots: Array.isArray(photoSlots) && photoSlots.length ? photoSlots : overlay?.photoSlots,
+        textFields: [],
+      };
+    }
+    return { ...raw, src, photoSlots, textFields: [] };
+  }
+
+  async function refreshArtworkPreview() {
+    const request = ++previewRequest;
+    if (!asset || !runtime.DOM.templateTextArtwork) return;
+    runtime.DOM.templateTextArtwork.dataset.previewLoaded = "false";
+    try {
+      const photo = await createSamplePhoto();
+      const preview = await runtime.composeStrip(
+        getPreviewTemplate(),
+        [photo, photo, photo, photo],
+        { suppressEventText: true }
+      );
+      if (request !== previewRequest || !asset) return;
+      runtime.DOM.templateTextArtwork.src = preview;
+    } catch (error) {
+      console.warn("Template preview composition failed", error);
+      if (request === previewRequest && asset) {
+        runtime.DOM.templateTextArtwork.src = runtime.getAssetEntrySrc(asset);
+      }
+    }
+  }
 
   function previewValue(field) {
     const event = runtime.getActiveEvent() || {};
@@ -106,6 +156,7 @@ export function createTemplateTextEditorModule(runtime) {
       const height = runtime.DOM.templateTextArtwork.naturalHeight;
       naturalWidth = width || 1;
       if (width && height) runtime.DOM.templateTextCanvas.style.aspectRatio = `${width} / ${height}`;
+      runtime.DOM.templateTextArtwork.dataset.previewLoaded = "true";
       fields = fields.map((field) => {
         const next = { ...field };
         next.xPct = next.xPct ?? (Number.isFinite(next.x) ? next.x / width : 0.1);
@@ -120,12 +171,13 @@ export function createTemplateTextEditorModule(runtime) {
       });
       renderPreview();
     };
-    runtime.DOM.templateTextArtwork.src = runtime.getAssetEntrySrc(asset);
     runtime.DOM.templateTextModal.classList.remove("hidden");
     renderEditor();
+    refreshArtworkPreview();
   }
 
   function closeTemplateTextEditor() {
+    previewRequest += 1;
     runtime.DOM.templateTextModal?.classList.add("hidden");
     asset = null;
     fields = [];

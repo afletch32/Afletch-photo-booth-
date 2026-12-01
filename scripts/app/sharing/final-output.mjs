@@ -1,5 +1,5 @@
 export function createFinalOutputModule(__appRuntimeContext) {
-  async function composeStrip(template, photos) {
+  async function composeStrip(template, photos, options = {}) {
     const bg = await __appRuntimeContext.loadImage(template.src);
     const enhancedPhotos = [];
     for (const photo of Array.isArray(photos) ? photos : []) {
@@ -107,24 +107,26 @@ export function createFinalOutputModule(__appRuntimeContext) {
     }
 
     // Auto-fill names for strips
-    const active = __appRuntimeContext.getActiveEvent();
-    const renderedTemplateText = __appRuntimeContext.drawTemplateTextFields(
-      ctx,
-      targetW,
-      targetH,
-      template && template.textFields,
-      active,
-      __appRuntimeContext.activeTheme
-    );
-    if (
-      !renderedTemplateText &&
-      active &&
-      (active.partner1 ||
-        active.partner2 ||
-        active.birthdayName ||
-        active.expoCompany)
-    ) {
-      __appRuntimeContext.drawDynamicEventText(ctx, targetW, targetH, active, __appRuntimeContext.activeTheme, true);
+    if (!options.suppressEventText) {
+      const active = __appRuntimeContext.getActiveEvent();
+      const renderedTemplateText = __appRuntimeContext.drawTemplateTextFields(
+        ctx,
+        targetW,
+        targetH,
+        template && template.textFields,
+        active,
+        __appRuntimeContext.activeTheme
+      );
+      if (
+        !renderedTemplateText &&
+        active &&
+        (active.partner1 ||
+          active.partner2 ||
+          active.birthdayName ||
+          active.expoCompany)
+      ) {
+        __appRuntimeContext.drawDynamicEventText(ctx, targetW, targetH, active, __appRuntimeContext.activeTheme, true);
+      }
     }
 
     // Since OffscreenCanvas doesn't have toDataURL, we convert or use convertToBlob

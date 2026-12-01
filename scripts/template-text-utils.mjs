@@ -94,12 +94,12 @@ export function normalizeTemplateTextField(field = {}) {
 
   const x = toFiniteNumber(field.x);
   const y = toFiniteNumber(field.y);
-  const w = toFiniteNumber(field.w || field.width);
-  const h = toFiniteNumber(field.h || field.height);
-  const xPct = toFiniteNumber(field.xPct || field.x_pct);
-  const yPct = toFiniteNumber(field.yPct || field.y_pct);
-  const wPct = toFiniteNumber(field.wPct || field.w_pct || field.widthPct);
-  const hPct = toFiniteNumber(field.hPct || field.h_pct || field.heightPct);
+  const w = toFiniteNumber(field.w ?? field.width);
+  const h = toFiniteNumber(field.h ?? field.height);
+  const xPct = toFiniteNumber(field.xPct ?? field.x_pct);
+  const yPct = toFiniteNumber(field.yPct ?? field.y_pct);
+  const wPct = toFiniteNumber(field.wPct ?? field.w_pct ?? field.widthPct);
+  const hPct = toFiniteNumber(field.hPct ?? field.h_pct ?? field.heightPct);
   const hasAbsoluteRect = x !== null && y !== null && w !== null && h !== null;
   const hasRelativeRect =
     xPct !== null && yPct !== null && wPct !== null && hPct !== null;
@@ -117,8 +117,8 @@ export function normalizeTemplateTextField(field = {}) {
     hPct,
     fontFamily: cleanText(field.fontFamily),
     fontWeight: cleanText(field.fontWeight) || "600",
-    fontSize: toFiniteNumber(field.fontSize || field.size),
-    minFontSize: toFiniteNumber(field.minFontSize || field.minSize),
+    fontSize: toFiniteNumber(field.fontSize ?? field.size),
+    minFontSize: toFiniteNumber(field.minFontSize ?? field.minSize),
     lineHeight: toFiniteNumber(field.lineHeight),
     color: cleanText(field.color),
     align: normalizeKey(field.align) || "center",
