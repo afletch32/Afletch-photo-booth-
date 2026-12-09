@@ -1,3 +1,4 @@
+- Codex project skill (2026-12-09): Added `skills/kiosk-flow-qa/SKILL.md` for capture, preview, share, reset, and operator launch checks. Existing theme-builder and overlay-maker skills were preserved. Physical camera, printer, QR, and kiosk-lock checks still require device verification when relevant.
 - Christmas strip layout revision (2026-11-02): Removed the leftover empty footer by spreading three equal photo openings down the full strip. The template has no banner, text, or penguins.
 - Christmas strip revision (2026-11-02): Removed the banner and penguin footer, completed the third icy frame, and aligned all six transparent openings to canonical print slots.
 
