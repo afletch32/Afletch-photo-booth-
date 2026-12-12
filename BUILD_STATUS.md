@@ -22,10 +22,10 @@
 
 - Current goal: Make face smoothing strong enough to be visible in booth photos.
 - Done: The smoothing controls now map their 0–12 range to the full smoothing strength in both GPU and fallback image paths. The face mask and detail protection remain in place.
-- In progress: Deploy and verify the adjusted smoothing scale.
+- In progress: None.
 - Next steps: Get feedback from a real camera capture and tune the strength if needed.
-- Validation: `git diff --check` passed. Automated code tests and physical-camera review were not run.
-- Release: Pending.
+- Validation: `git diff --check` passed. Production returns HTTP 200 and serves app-shell cache `v106`; both GPU and fallback modules use the full 0–12 range. Automated code tests and physical-camera review were not run.
+- Release: Commit `df2334f` is pushed to `main` and deployed to Cloudflare Pages (`7d412719.decemeberbooth.pages.dev`). The production alias serves the updated modules. GitHub Actions skips automatic deploy because `CLOUDFLARE_API_TOKEN` is not configured.
 - Known bugs/blockers: Physical camera preview and print quality still need device verification.
 - Important decisions: Keep Natural as the default; smoothing remains opt-in through the selected guest filter.
 
