@@ -1,5 +1,6 @@
 export function applySmoothing(canvas, mask, amount = 0) {
-  const strength = clamp(amount / 100, 0, 1);
+  // The editor exposes skin smoothing on a 0–12 scale, not a percentage.
+  const strength = clamp(amount / 12, 0, 1);
   if (!canvas || strength <= 0) return canvas;
 
   const ctx = canvas.getContext("2d");

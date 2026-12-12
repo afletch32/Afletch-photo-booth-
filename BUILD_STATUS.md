@@ -20,12 +20,12 @@
 
 - Template editor preview refinement (2026-12-01): Template text preview now composites sample portraits through the selected template's photo slots before foreground artwork, and zero-percent text positions survive normalization and reload. App-shell cache bumped to v103.
 
-- Current goal: Make the guest beauty filter clearly offer face smoothing.
-- Done: Renamed the existing Soft Glow preset to Smooth Skin and raised its skin smoothing to the configured maximum while retaining its preset ID and natural detail protection.
-- In progress: None.
-- Next steps: None; collect feedback on smoothing strength from a real camera capture.
-- Validation: `git diff --check` passed. Production responds HTTP 200, serves app-shell cache `v105`, and exposes the `Smooth Skin` preset with smoothing value 12. Automated code tests and physical-camera review were not run.
-- Release: Commit `4c8ac4b` is pushed to `main`. Direct Cloudflare Pages deployment `586809b3.decemeberbooth.pages.dev` completed; the production alias serves the updated files. GitHub Actions skipped deployment because the repository secret `CLOUDFLARE_API_TOKEN` is not configured.
+- Current goal: Make face smoothing strong enough to be visible in booth photos.
+- Done: The smoothing controls now map their 0–12 range to the full smoothing strength in both GPU and fallback image paths. The face mask and detail protection remain in place.
+- In progress: Deploy and verify the adjusted smoothing scale.
+- Next steps: Get feedback from a real camera capture and tune the strength if needed.
+- Validation: `git diff --check` passed. Automated code tests and physical-camera review were not run.
+- Release: Pending.
 - Known bugs/blockers: Physical camera preview and print quality still need device verification.
 - Important decisions: Keep Natural as the default; smoothing remains opt-in through the selected guest filter.
 

@@ -40,7 +40,8 @@ void main() {
 let renderer = null;
 
 export function applyGpuSmoothing(canvas, maskCanvas, amount = 0) {
-  const strength = Math.min(1, Math.max(0, Number(amount) / 100));
+  // Keep GPU smoothing aligned with the editor's 0–12 control scale.
+  const strength = Math.min(1, Math.max(0, Number(amount) / 12));
   if (!canvas || !maskCanvas || strength <= 0) return false;
   if (!renderer || renderer.width !== canvas.width || renderer.height !== canvas.height) {
     renderer = createRenderer(canvas.width, canvas.height);
