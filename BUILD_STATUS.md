@@ -20,14 +20,14 @@
 
 - Template editor preview refinement (2026-12-01): Template text preview now composites sample portraits through the selected template's photo slots before foreground artwork, and zero-percent text positions survive normalization and reload. App-shell cache bumped to v103.
 
-- Current goal: Show which camera is active and explain that camera selection is device-local.
-- Done: Added a Capture setup camera status panel that identifies the live camera when browser labels are available and explains local camera selection.
-- In progress: Record the successful production release.
-- Next steps: None; confirm the status-only Pages deployment after this update.
-- Validation: Unit suite passes (319/319). Focused camera status browser check passes (1/1). Live production Capture screen shows the new device-local camera panel.
-- Release: Feature commit `128626a` is pushed to `main`; Cloudflare Pages deployment `8e563653-ef38-4f51-84f5-c8de5d741274` is active. Production serves app-shell cache `v101` and returns HTTP 200.
-- Known bugs/blockers: Some browsers hide camera labels; in that case the panel uses a neutral “Camera detected” label.
-- Important decisions: Continue using the browser/device selected camera. Do not sync physical camera selection with event settings.
+- Current goal: Make the guest beauty filter clearly offer face smoothing.
+- Done: Renamed the existing Soft Glow preset to Smooth Skin and raised its skin smoothing to the configured maximum while retaining its preset ID and natural detail protection.
+- In progress: Commit and release the updated preset.
+- Next steps: Confirm the production deployment serves app-shell cache v105.
+- Validation: Not run in this change.
+- Release: Pending.
+- Known bugs/blockers: Physical camera preview and print quality still need device verification.
+- Important decisions: Keep Natural as the default; smoothing remains opt-in through the selected guest filter.
 
 - Saved-event capture settings release (2026-11-29): Guest capture preferences now restore per saved event across devices using timestamped snapshots in `/api/events`. Zoom and camera selection remain device-local. Unit suite passed (317/317); focused browser check passed (1/1). Commit `492b5f3` shipped in production deployment `cafdcc31-4821-40a5-9f28-179819cfca85`, app-shell cache v100.
 - Template text editor (2026-12-01): Added an asset-library workflow to add, position, and style dynamic event text fields on print templates and single-photo overlays. Supports event names, couple and birthday names, company names, and dates, with font family, size, weight, color, and alignment controls. App-shell cache bumped to v102.

@@ -26,13 +26,13 @@ export const BEAUTY_PRESETS = [
   },
   {
     id: "soft",
-    name: "Soft Glow",
+    name: "Smooth Skin",
     guestVisible: true,
     default: false,
     icon: "🌸",
     css: "brightness(1.07) contrast(0.97) saturate(1.045)",
     beauty: {
-      skinSmooth: 10,
+      skinSmooth: 12,
       blemish: 10,
       teeth: 16,
       underEye: 8,
