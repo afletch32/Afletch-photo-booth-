@@ -609,6 +609,14 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     return promise;
   }
 
+  function deferThemeAssetWork(theme, task) {
+    const schedule = () => __appRuntimeContext.deferNonCriticalTask(() => {
+      if (__appRuntimeContext.activeTheme === theme) task();
+    });
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+  }
+
   function preloadThemeOrientationAssets(theme) {
     if (!theme) return;
     const orientation = __appRuntimeContext.getGuestScreenOrientation();
@@ -617,14 +625,19 @@ export function createCaptureFlowModule(__appRuntimeContext) {
       const src = __appRuntimeContext.getAssetEntrySrc(value);
       if (src && !sources.includes(src)) sources.push(src);
     };
-    ["idleScreens", "thankYouScreens"].forEach((field) => {
-      (Array.isArray(theme[field]) ? theme[field] : [])
+    (Array.isArray(theme.idleScreens) ? theme.idleScreens : [])
+      .filter((entry) => __appRuntimeContext.normalizeIdleScreenOrientation(entry && entry.orientation) === orientation)
+      .forEach(add);
+    sources.forEach((src) => loadImage(src).catch(() => {}));
+    sources.length = 0;
+    deferThemeAssetWork(theme, () => {
+      (Array.isArray(theme.thankYouScreens) ? theme.thankYouScreens : [])
         .filter((entry) => __appRuntimeContext.normalizeIdleScreenOrientation(entry && entry.orientation) === orientation)
         .forEach(add);
+      const backgrounds = Array.isArray(theme.backgrounds) ? theme.backgrounds : [];
+      add(backgrounds.find((entry) => String(__appRuntimeContext.getAssetEntrySrc(entry)).toLowerCase().includes(orientation)) || backgrounds[0]);
+      sources.forEach((src) => loadImage(src).catch(() => {}));
     });
-    const backgrounds = Array.isArray(theme.backgrounds) ? theme.backgrounds : [];
-    add(backgrounds.find((entry) => String(__appRuntimeContext.getAssetEntrySrc(entry)).toLowerCase().includes(orientation)) || backgrounds[0]);
-    sources.forEach((src) => loadImage(src).catch(() => {}));
   }
 
   function cacheActiveThemeOrientation(theme) {
@@ -642,7 +655,7 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     });
     const backgrounds = Array.isArray(theme.backgrounds) ? theme.backgrounds : [];
     add(backgrounds.find((entry) => String(__appRuntimeContext.getAssetEntrySrc(entry)).toLowerCase().includes(orientation)) || backgrounds[0]);
-    __appRuntimeContext.deferNonCriticalTask(async () => {
+    deferThemeAssetWork(theme, async () => {
       try {
         const cache = await caches.open("pb-offline-assets-v1");
         await Promise.all(urls.map(async (url) => {

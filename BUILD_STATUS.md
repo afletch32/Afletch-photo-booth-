@@ -14,6 +14,14 @@
 
 # Build status
 
+- Current goal: Reduce competition for bandwidth while the booth opens.
+- Done: The welcome artwork loads immediately. Thank-you artwork, capture backgrounds, and automatic theme caching wait until the page loads and the browser is idle. Stale theme work is skipped.
+- In progress: Release the startup change and check production.
+- Next steps: Check startup on the booth's actual network and device.
+- Known bugs/blockers: Physical camera performance remains unverified.
+- Validation: `npm test` passed 320/320. The simulated camera startup and capture checks passed at three viewport sizes. `git diff --check` passed.
+- Important decisions: Keep selected theme assets available on demand and retain offline caching.
+
 - Deployment automation (2026-12-01): Added a GitHub Actions workflow to deploy the `main` branch to Cloudflare Pages and support manual runs. It skips with a clear notice until the repository has the one-time `CLOUDFLARE_API_TOKEN` secret.
 
 - Double-strip template text (2026-12-01): Adding text to a double-column print template creates matching left/right boxes. Wording and typography stay linked, and dragging either box keeps both in the same relative position on their strips. App-shell cache bumped to v104.
