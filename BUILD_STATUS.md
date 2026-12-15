@@ -22,10 +22,10 @@
 
 - Current goal: Make the under-eye lift respond to its 0–10 control range.
 - Done: The under-eye processor now uses the full control range while retaining its correction cap and feathered mask.
-- In progress: Validate and release the change.
+- In progress: None.
 - Next steps: Review the result with a real camera capture.
-- Validation: Pending.
-- Release: Pending.
+- Validation: `git diff --check` passed. Production returns HTTP 200 and serves cache `v107` with the corrected under-eye scale. Automated tests and physical-camera review were not run.
+- Release: Commit `5b08085` was pushed to `main` and deployed to Cloudflare Pages at `66912ccc.decemeberbooth.pages.dev`.
 - Known bugs/blockers: Physical camera preview and print quality still need device verification.
 - Important decisions: Keep Natural as the default and retain the existing under-eye correction cap.
 
