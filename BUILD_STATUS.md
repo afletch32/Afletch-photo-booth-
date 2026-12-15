@@ -14,14 +14,13 @@
 
 # Build status
 
-- Current goal: Reduce competition for bandwidth while the booth opens.
-- Done: The welcome artwork loads immediately. Thank-you artwork, capture backgrounds, and automatic theme caching wait until the page loads and the browser is idle. The hidden goodbye overlay sets its background only when shown. Stale theme work is skipped.
+- Current goal: Enlarge guest viewers on iPad and external displays.
+- Done: Tablet portrait camera previews can use the available width. Tablet final previews receive more vertical space, and wide external displays reserve a narrower action column.
 - In progress: None.
-- Next steps: Check startup on the booth's actual network and device.
-- Known bugs/blockers: Physical camera performance remains unverified.
-- Validation: `npm test` passed 320/320. Five simulated browser flows passed across phone, tablet and landscape viewports. Live Chrome setup became usable in 815 ms on the fast connection and 1,455 ms with simulated 4 Mbps and 100 ms latency. The hidden goodbye background was unset at startup. `git diff --check` passed.
-- Release: Commits `88f7269` and `3390755` are pushed to `main` and deployed to Cloudflare Pages at `dc412a93.decemeberbooth.pages.dev`. Production serves cache `v109`.
-- Important decisions: Keep selected theme assets available on demand and retain offline caching.
+- Validation: All 320 unit tests passed. Chrome simulated iPad portrait live preview at 639 × 959 and final preview at 448 × 666. Wide desktop final preview reached 1348 × 903. Retake and Done stayed visible at all four tested sizes.
+- Next steps: Verify on a physical iPad and connected display.
+- Known bugs/blockers: Physical device verification remains pending.
+- Important decisions: Preserve photo proportions and existing processing resolution. Keep phone layouts unchanged.
 
 - Deployment automation (2026-12-01): Added a GitHub Actions workflow to deploy the `main` branch to Cloudflare Pages and support manual runs. It skips with a clear notice until the repository has the one-time `CLOUDFLARE_API_TOKEN` secret.
 

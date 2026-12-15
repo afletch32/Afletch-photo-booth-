@@ -659,3 +659,31 @@
     max-height: var(--booth-preview-max-height) !important;
   }
 }
+
+/* Give tablet portrait previews the available width while reserving space for controls. */
+@media (min-width: 768px) and (orientation: portrait) {
+  #boothScreen.booth-ready:not(.mode-360) #videoWrap.view-portrait #videoContainer {
+    height: min(var(--booth-preview-max-height), calc(var(--booth-preview-max-width) * 1.5));
+    max-width: var(--booth-preview-max-width);
+  }
+
+  #finalPreviewContent {
+    grid-template-rows: minmax(0, 52fr) minmax(0, 48fr);
+  }
+
+  #finalPreviewActions {
+    padding: clamp(10px, 1.5vw, 20px);
+  }
+}
+
+/* Leave a narrower action column on external displays for a larger photo. */
+@media (min-width: 1200px) and (orientation: landscape) {
+  :root {
+    --final-action-column-width: 300px;
+    --final-preview-image-width: min(
+      72vw,
+      1400px,
+      calc(100vw - var(--final-action-column-width) - var(--final-preview-gap) - 112px)
+    );
+  }
+}
