@@ -523,6 +523,10 @@ export function createFinalOutputModule(__appRuntimeContext) {
 
   function showGoodbyeMoment() {
     if (!__appRuntimeContext.DOM.goodbyeOverlay) return;
+    const booth = __appRuntimeContext.DOM.boothScreen;
+    if (booth?.dataset.goodbyeSrc) {
+      booth.style.setProperty("--theme-goodbye-screen-image", `url("${booth.dataset.goodbyeSrc}")`);
+    }
     const personality = __appRuntimeContext.getBoothPersonality();
     const title = __appRuntimeContext.DOM.goodbyeOverlay.querySelector("h2");
     const body = __appRuntimeContext.DOM.goodbyeOverlay.querySelector("p");

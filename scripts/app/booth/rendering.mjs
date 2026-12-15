@@ -853,12 +853,11 @@ export function createRenderingModule(__appRuntimeContext) {
       __appRuntimeContext.DOM.boothScreen.classList.remove("has-theme-share-screen");
     }
     if (goodbyeSrc) {
-      __appRuntimeContext.DOM.boothScreen.style.setProperty(
-        "--theme-goodbye-screen-image",
-        `url("${goodbyeSrc}")`
-      );
+      __appRuntimeContext.DOM.boothScreen.dataset.goodbyeSrc = goodbyeSrc;
+      __appRuntimeContext.DOM.boothScreen.style.removeProperty("--theme-goodbye-screen-image");
       __appRuntimeContext.DOM.boothScreen.classList.add("has-theme-goodbye-screen");
     } else {
+      delete __appRuntimeContext.DOM.boothScreen.dataset.goodbyeSrc;
       __appRuntimeContext.DOM.boothScreen.style.removeProperty("--theme-goodbye-screen-image");
       __appRuntimeContext.DOM.boothScreen.classList.remove("has-theme-goodbye-screen");
     }
