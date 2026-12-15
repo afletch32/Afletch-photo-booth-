@@ -1,5 +1,6 @@
 export function applyUndereyeCorrection(canvas, mask, amount = 0) {
-  const strength = clamp(amount / 100, 0, 1);
+  // The editor's under-eye lift control ranges from 0 to 10.
+  const strength = clamp(amount / 10, 0, 1);
   if (!canvas || strength <= 0) return canvas;
 
   const ctx = canvas.getContext("2d");

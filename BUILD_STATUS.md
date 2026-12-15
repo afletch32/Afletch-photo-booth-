@@ -20,14 +20,16 @@
 
 - Template editor preview refinement (2026-12-01): Template text preview now composites sample portraits through the selected template's photo slots before foreground artwork, and zero-percent text positions survive normalization and reload. App-shell cache bumped to v103.
 
-- Current goal: Make face smoothing strong enough to be visible in booth photos.
-- Done: The smoothing controls now map their 0–12 range to the full smoothing strength in both GPU and fallback image paths. The face mask and detail protection remain in place.
-- In progress: None.
-- Next steps: Get feedback from a real camera capture and tune the strength if needed.
-- Validation: `git diff --check` passed. Production returns HTTP 200 and serves app-shell cache `v106`; both GPU and fallback modules use the full 0–12 range. Automated code tests and physical-camera review were not run.
-- Release: Commit `df2334f` is pushed to `main` and deployed to Cloudflare Pages (`7d412719.decemeberbooth.pages.dev`). The production alias serves the updated modules. GitHub Actions skips automatic deploy because `CLOUDFLARE_API_TOKEN` is not configured.
+- Current goal: Make the under-eye lift respond to its 0–10 control range.
+- Done: The under-eye processor now uses the full control range while retaining its correction cap and feathered mask.
+- In progress: Validate and release the change.
+- Next steps: Review the result with a real camera capture.
+- Validation: Pending.
+- Release: Pending.
 - Known bugs/blockers: Physical camera preview and print quality still need device verification.
-- Important decisions: Keep Natural as the default; smoothing remains opt-in through the selected guest filter.
+- Important decisions: Keep Natural as the default and retain the existing under-eye correction cap.
+
+- Face smoothing release (2026-12-11): Commit `df2334f` mapped the 0–12 control to full GPU and fallback smoothing strength. Production serves app-shell cache `v106`. Physical camera review remains pending.
 
 - Saved-event capture settings release (2026-11-29): Guest capture preferences now restore per saved event across devices using timestamped snapshots in `/api/events`. Zoom and camera selection remain device-local. Unit suite passed (317/317); focused browser check passed (1/1). Commit `492b5f3` shipped in production deployment `cafdcc31-4821-40a5-9f28-179819cfca85`, app-shell cache v100.
 - Template text editor (2026-12-01): Added an asset-library workflow to add, position, and style dynamic event text fields on print templates and single-photo overlays. Supports event names, couple and birthday names, company names, and dates, with font family, size, weight, color, and alignment controls. App-shell cache bumped to v102.
