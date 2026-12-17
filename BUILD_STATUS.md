@@ -14,13 +14,15 @@
 
 # Build status
 
-- Current goal: Enlarge guest viewers on iPad and external displays.
-- Done: Tablet portrait camera previews can use the available width. Tablet final previews receive more vertical space, and wide external displays reserve a narrower action column.
+- Current goal: Check booth readiness before guests arrive.
+- Done: Added checks for camera, sound, shared event service, upload configuration, selected artwork and sample QR generation. Operators can confirm sound playback.
 - In progress: None.
-- Validation: All 320 unit tests passed. Chrome simulated iPad portrait live preview at 639 × 959 and final preview at 448 × 666. Wide desktop final preview reached 1348 × 903. Retake and Done stayed visible at all four tested sizes.
-- Next steps: Verify on a physical iPad and connected display.
-- Known bugs/blockers: Physical device verification remains pending.
-- Important decisions: Preserve photo proportions and existing processing resolution. Keep phone layouts unchanged.
+- Validation: All 320 unit tests and the focused browser readiness check passed.
+- Next steps: Release to production and confirm the live panel.
+- Known bugs/blockers: Upload configuration and sample QR generation cannot confirm a real guest upload. Physical camera and speaker checks require the device.
+- Important decisions: Use the existing event service and QR generator. Start the camera and play sound only when the operator chooses.
+
+- Tablet and external display viewers (2026-12-15): Enlarged portrait previews and narrowed the action column on wide displays. Chrome simulated four sizes with Retake and Done visible. Physical device verification remains pending.
 
 - Deployment automation (2026-12-01): Added a GitHub Actions workflow to deploy the `main` branch to Cloudflare Pages and support manual runs. It skips with a clear notice until the repository has the one-time `CLOUDFLARE_API_TOKEN` secret.
 

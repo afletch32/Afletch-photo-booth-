@@ -74,6 +74,7 @@ export function createLifecycleModule(__appRuntimeContext) {
     __appRuntimeContext.setupVideoImportControls();
     __appRuntimeContext.setup360ModeControls();
     __appRuntimeContext.setupOfflineControls();
+    __appRuntimeContext.setupBoothReadiness();
     __appRuntimeContext.setupAllowRetakesToggle();
     __appRuntimeContext.setupLivePhotoToggle();
     __appRuntimeContext.setupRecordingModeToggle();

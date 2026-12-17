@@ -32,6 +32,24 @@
       <div class="status-pill"><span class="status-label">Queue:</span> <strong id="statusQueue">0 Pending</strong></div>
       <a class="status-pill status-pill-action" id="statusQueueLink" href="staff-print" target="_blank" rel="noopener" aria-label="Open staff print queue in a new tab" title="Open staff print queue"><strong>Open Print Queue</strong></a>
     </div>
+    <section class="booth-readiness" id="boothReadiness" aria-labelledby="boothReadinessTitle">
+      <div class="readiness-heading">
+        <div>
+          <h2 id="boothReadinessTitle">Booth Readiness Check</h2>
+          <p>Check the booth before guests arrive.</p>
+        </div>
+        <button type="button" class="primary" data-readiness-check>Check Booth</button>
+      </div>
+      <ul data-readiness-list aria-live="polite"></ul>
+      <div class="readiness-actions">
+        <button type="button" data-readiness-camera>Start Camera</button>
+        <button type="button" data-readiness-sound>Play Test Sound</button>
+        <span data-readiness-confirm hidden>
+          <button type="button" data-heard="yes">I heard it</button>
+          <button type="button" data-heard="no">No sound</button>
+        </span>
+      </div>
+    </section>
     <div class="setup-section-switcher" aria-label="Setup Sections">
       <div class="setup-section-switcher-label">Setup Flow</div>
       <div class="setup-tabs">
