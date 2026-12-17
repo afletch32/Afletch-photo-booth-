@@ -6,6 +6,8 @@ test("booth readiness reports checks and accepts sound confirmation", async ({ p
     body: JSON.stringify({ events: [], activeEventId: "" }),
   }));
   await page.goto("/?testMode=booth");
+  await expect(page.getByRole("button", { name: "Check Booth" })).toBeHidden();
+  await page.locator("#boothReadiness summary").click();
   await page.getByRole("button", { name: "Check Booth" }).click();
   const rows = page.locator("#boothReadiness li");
   await expect(rows).toHaveCount(6);

@@ -14,12 +14,12 @@
 
 # Build status
 
-- Current goal: Check booth readiness before guests arrive.
-- Done: Added checks for camera, sound, shared event service, upload configuration, selected artwork and sample QR generation. Operators can confirm sound playback.
+- Current goal: Keep the booth readiness panel compact.
+- Done: The readiness check now starts collapsed as one row. Expand it to access all checks and controls.
 - In progress: None.
-- Validation: All 320 unit tests and the focused browser readiness check passed.
-- Next steps: Confirm camera and speaker playback on the physical booth.
-- Release: Commit `0f417a4` is on `main` and deployed to Cloudflare Pages as `e055b43a-47c3-4aaf-8334-b39df8bc40ae`. Production serves the panel and app shell v111.
+- Validation: All 320 unit tests and the focused browser check passed, including the collapsed default.
+- Next steps: Release the compact panel.
+- Release: Pending.
 - Known bugs/blockers: Upload configuration and sample QR generation cannot confirm a real guest upload. Physical camera and speaker checks require the device.
 - Important decisions: Use the existing event service and QR generator. Start the camera and play sound only when the operator chooses.
 

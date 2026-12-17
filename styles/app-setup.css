@@ -1908,14 +1908,26 @@
       isolation: isolate;
     }
 .booth-readiness {
-  margin: 16px 0;
-  padding: 18px;
+  margin: 8px 0;
+  padding: 8px 12px;
   border: 1px solid #c8eee5;
-  border-radius: 16px;
+  border-radius: 10px;
   background: #f2faf7;
   color: #294640;
 }
 
+.booth-readiness > summary {
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.booth-readiness > summary span {
+  margin-left: 6px;
+  color: #526760;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+.booth-readiness[open] > summary { margin-bottom: 12px; }
 .readiness-heading, .readiness-actions, .booth-readiness li {
   display: flex;
   align-items: center;
