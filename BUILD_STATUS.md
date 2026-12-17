@@ -18,8 +18,8 @@
 - Done: The readiness check now starts collapsed as one row. Expand it to access all checks and controls.
 - In progress: None.
 - Validation: All 320 unit tests and the focused browser check passed, including the collapsed default.
-- Next steps: Release the compact panel.
-- Release: Pending.
+- Next steps: None.
+- Release: Commit `804fbfb` is deployed to Cloudflare Pages. Production serves the collapsed panel and app shell v112.
 - Known bugs/blockers: Upload configuration and sample QR generation cannot confirm a real guest upload. Physical camera and speaker checks require the device.
 - Important decisions: Use the existing event service and QR generator. Start the camera and play sound only when the operator chooses.
 
