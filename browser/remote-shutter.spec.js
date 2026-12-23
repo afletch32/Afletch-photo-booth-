@@ -1,16 +1,17 @@
 const { test, expect } = require("@playwright/test");
 
 for (const offline of [false, true]) {
-  test(`Bluetooth shutter works ${offline ? "offline" : "online"} and ignores share`, async ({ page, context }) => {
-  await context.addInitScript(() => localStorage.setItem("photoboothRemoteShutter", JSON.stringify({ enabled: true, keys: ["Space"] })));
-  await page.goto("/?testMode=booth&qaState=capture", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("#captureBtn")).toBeVisible();
-  await context.setOffline(offline);
-  await page.keyboard.press("Space");
-  await expect(page.locator("#finalPreview")).toHaveClass(/show/);
-  await page.keyboard.press("Space");
-  await expect(page.locator("#finalPreview")).toHaveClass(/show/);
-});
+  test("Bluetooth shutter works " + (offline ? "offline" : "online") + " and ignores share", async ({ page, context }) => {
+    await context.addInitScript(() => localStorage.setItem("photoboothRemoteShutter", JSON.stringify({ enabled: true, keys: ["Space"] })));
+    await page.goto("/?testMode=booth&qaState=capture", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#captureBtn")).toBeVisible();
+    await context.setOffline(offline);
+    await page.keyboard.press("Space");
+    await expect(page.locator("#finalPreview")).toHaveClass(/show/);
+    await page.keyboard.press("Space");
+    await expect(page.locator("#finalPreview")).toHaveClass(/show/);
+  });
+}
 
 test("operator can pair a separate phone and request a capture", async ({ page, browser }) => {
   await page.goto("/?testMode=booth", { waitUntil: "domcontentloaded" });
@@ -29,5 +30,7 @@ test("operator can pair a separate phone and request a capture", async ({ page, 
     await remote.getByRole("button", { name: "Take Photo" }).click();
     await expect(page.locator("#finalPreview")).toHaveClass(/show/, { timeout: 10_000 });
     await expect(remote.locator("#status")).toContainText("Request sent");
-  } finally { await phone.close(); }
+  } finally {
+    await phone.close();
+  }
 });
