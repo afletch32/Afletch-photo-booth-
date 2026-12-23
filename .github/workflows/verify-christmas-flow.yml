@@ -26,7 +26,8 @@ jobs:
       - name: Install browser for rendered tests
         id: browser
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
-        run: npx playwright install --with-deps chromium
+        timeout-minutes: 4
+        run: npx playwright install chromium
       - name: Verify simulated Christmas flow, real strip composition, and QR layout
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: npx playwright test browser/christmas-flow.spec.js browser/booth-readiness.spec.js --workers=1
