@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Photo Booth Remote</title>
+  <link rel="stylesheet" href="styles/remote-shutter.css">
+</head>
+<body>
+  <main>
+    <p class="eyebrow">FLETCH PHOTO BOOTH</p>
+    <h1>Remote Shutter</h1>
+    <p>When the booth shows Take Photo, press the button to start its normal capture sequence.</p>
+    <button id="shutter" type="button" disabled>Take Photo</button>
+    <p id="status" role="status" aria-live="polite">Checking pairing…</p>
+    <small>No photos are sent to this phone. Only share this private pairing link with the operator.</small>
+  </main>
+  <script type="module" src="scripts/remote-shutter-page.mjs"></script>
+</body>
+</html>
