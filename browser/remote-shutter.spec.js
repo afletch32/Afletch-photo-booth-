@@ -5,7 +5,19 @@ for (const offline of [false, true]) {
     await context.addInitScript(() => localStorage.setItem("photoboothRemoteShutter", JSON.stringify({ enabled: true, keys: ["Space"] })));
     await page.goto("/?testMode=booth&qaState=capture", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#captureBtn")).toBeVisible();
-    await context.setOffline(offline);
+    await expect(page.locator("#captureBtn")).toBeEnabled();
+    await expect(page.locator("#adminScreen")).toBeHidden();
+    await expect(page.locator("#welcomeScreen")).toHaveClass(/faded/);
+    await expect(page.locator("#boothScreen")).not.toHaveClass(/welcome-active|countdown-mode|share-mode|finalizing-mode/);
+    if (offline) await context.setOffline(true);
+    await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(!offline);
+    await page.bringToFront();
+    // Focus the guest page, not an admin form field or a native button whose
+    // default Enter/Space behavior could give a false-positive capture.
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.waitForFunction(() => document.visibilityState === "visible" &&
+      !document.getElementById("captureBtn").classList.contains("hidden") &&
+      !document.getElementById("confirmModal").getClientRects().length);
     await page.keyboard.press("Space");
     await expect(page.locator("#finalPreview")).toHaveClass(/show/);
     await page.keyboard.press("Space");
