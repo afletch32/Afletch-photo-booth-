@@ -80,6 +80,10 @@ test("operator can enable paid printing and set the price during wedding setup",
     document.documentElement.dataset.priceVisibilityBound === "true"
   );
 
+  // The current UI only exposes wedding setup after choosing a wedding theme.
+  await page.getByRole("button", { name: "Weddings", exact: true }).click();
+  await page.getByRole("button", { name: /Eucalyptus Garden Wedding/ }).click();
+  await expect(page.locator("#startWeddingSetupBtn")).toBeVisible();
   await page.locator("#startWeddingSetupBtn").click();
   await expect(page.locator("#printModeSetupField")).toBeVisible();
   await page.locator("#printModeInput").selectOption("paid");
