@@ -30,3 +30,72 @@ jobs:
       - name: Verify Bluetooth online and offline, paired iPhone, and readiness
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: npx playwright test browser/remote-shutter.spec.js browser/booth-readiness.spec.js --workers=1
+
+  preview:
+    if: github.ref == 'refs/heads/feature/remote-shutter'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Confirm project production branch and deploy only the approved preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Cloudflare deployment token is not configured for this branch."
+            exit 1
+          fi
+          npx --yes wrangler pages project list --json > "$RUNNER_TEMP/remote-shutter-projects.json"
+          node - "$RUNNER_TEMP/remote-shutter-projects.json" <<'NODE'
+          const fs = require("node:fs");
+          const raw = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          const projects = Array.isArray(raw) ? raw : (raw.result || []);
+          const project = projects.find(p => (p.name || p["Project Name"] || p.projectName) === "decemeberbooth");
+          if (!project) throw new Error("Could not verify the existing Pages project.");
+          const production = project.production_branch || project.productionBranch || project["Production Branch"];
+          if (production !== "main") throw new Error("Production branch is not confirmed as main; refusing deployment.");
+          console.log("Confirmed production branch: main. Deploying preview only.");
+          NODE
+          npx --yes wrangler pages deploy . --project-name=decemeberbooth --branch=feature/remote-shutter
+      - name: Verify preview and live site separation
+        run: |
+          node --input-type=module <<'NODE'
+          const preview = "https://feature-remote-shutter.decemeberbooth.pages.dev";
+          const live = "https://decemeberbooth.pages.dev";
+          let html = "";
+          for (let attempt = 0; attempt < 8; attempt++) {
+            try {
+              const response = await fetch(preview + "/?verify=" + Date.now(), {cache:"no-store"});
+              if (response.ok) html = await response.text();
+              if (html.includes('id="remoteShutterEnabled"')) break;
+            } catch {}
+            await new Promise(resolve => setTimeout(resolve, 4000));
+          }
+          if (!html.includes('id="remoteShutterEnabled"')) throw new Error("Preview shutter controls not yet reachable.");
+          const liveResponse = await fetch(live + "/?verify=" + Date.now(), {cache:"no-store"});
+          if (!liveResponse.ok || (await liveResponse.text()).includes('id="remoteShutterEnabled"')) {
+            throw new Error("Could not verify production remained on the original app.");
+          }
+          const api = async (action, data = {}) => {
+            const response = await fetch(preview + "/api/remote-shutter", {
+              method:"POST", headers:{"Content-Type":"application/json"},
+              body:JSON.stringify({ action, ...data })
+            });
+            if (!response.ok) throw new Error(action + " returned HTTP " + response.status);
+            return response.json();
+          };
+          const pair = await api("create");
+          try {
+            await api("status", {id:pair.id, token:pair.phoneToken});
+            await api("trigger", {id:pair.id, token:pair.phoneToken});
+            const result = await api("poll", {id:pair.id, token:pair.boothToken});
+            if (!result.command?.id) throw new Error("Preview API did not deliver the isolated test shutter command.");
+          } finally {
+            await api("close", {id:pair.id, token:pair.boothToken});
+          }
+          console.log("Preview confirmed:", preview, "- shutter API works; live booth unchanged.");
+          NODE
