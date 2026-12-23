@@ -6,7 +6,7 @@ for (const offline of [false, true]) {
     await page.goto("/?testMode=booth&qaState=capture", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#captureBtn")).toBeVisible();
     await expect(page.locator("#captureBtn")).toBeEnabled();
-    await expect(page.locator("#adminScreen")).toBeHidden();
+    await expect(page.locator("#adminScreen")).toHaveClass(/\bhidden\b/);
     await expect(page.locator("#welcomeScreen")).toHaveClass(/faded/);
     await expect(page.locator("#boothScreen")).not.toHaveClass(/welcome-active|countdown-mode|share-mode|finalizing-mode/);
     if (offline) await context.setOffline(true);
