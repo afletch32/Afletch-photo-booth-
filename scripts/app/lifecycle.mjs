@@ -75,6 +75,7 @@ export function createLifecycleModule(__appRuntimeContext) {
     __appRuntimeContext.setup360ModeControls();
     __appRuntimeContext.setupOfflineControls();
     __appRuntimeContext.setupBoothReadiness();
+    __appRuntimeContext.setupRemoteShutter();
     __appRuntimeContext.setupAllowRetakesToggle();
     __appRuntimeContext.setupLivePhotoToggle();
     __appRuntimeContext.setupRecordingModeToggle();

@@ -1392,6 +1392,7 @@ export function createRenderingModule(__appRuntimeContext) {
   }
 
   function goAdmin() {
+    __appRuntimeContext.stopRemoteShutterPairing?.();
     __appRuntimeContext.hideFinal();
     __appRuntimeContext.applyEditModeState(false);
     if (__appRuntimeContext.DOM.boothScreen)

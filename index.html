@@ -42,6 +42,7 @@
       <div class="readiness-actions">
         <button type="button" data-readiness-camera>Start Camera</button>
         <button type="button" data-readiness-sound>Play Test Sound</button>
+        <button type="button" id="readinessRemoteShutter">Test Remote</button>
         <span data-readiness-confirm hidden>
           <button type="button" data-heard="yes">I heard it</button>
           <button type="button" data-heard="no">No sound</button>
@@ -326,6 +327,25 @@
                   Use 5-Second Countdown
                 </label>
               </div>
+            </section>
+
+            <section class="setup-flow-card" id="remoteShutterSettings">
+              <h3>Remote Shutter</h3>
+              <p>Use the remote on the normal booth's Take Photo screen. The selected countdown or instant capture still applies.</p>
+              <label><input type="checkbox" id="remoteShutterEnabled"> Enable Bluetooth shutter (online or offline)</label>
+              <div class="btn-row">
+                <button type="button" id="remoteShutterLearn">Test / Learn Remote</button>
+                <button type="button" id="remoteShutterReset">Use Space / Enter</button>
+              </div>
+              <p id="remoteShutterKeyStatus" role="status" aria-live="polite"></p>
+              <p>Pair your iPhone over the network. Keep the link private and stop pairing when the event ends.</p>
+              <div class="btn-row">
+                <button type="button" id="remoteShutterPair">Pair iPhone</button>
+                <button type="button" id="remoteShutterStop" disabled>Stop Pairing</button>
+              </div>
+              <p id="remoteShutterPhoneStatus" role="status" aria-live="polite">Phone remote not paired.</p>
+              <a id="remoteShutterPhoneLink" target="_blank" rel="noopener noreferrer" hidden>Open private remote link</a>
+              <div id="remoteShutterPhoneQr" aria-label="Phone pairing QR code"></div>
             </section>
 
             <section class="setup-flow-card">

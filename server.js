@@ -299,6 +299,32 @@ function resolveUploadFilepath(reference) {
 }
 
 // API: GET /api/health
+// Local-network development uses the same pairing protocol with an in-memory
+// bucket. Production Pages uses the configured R2 bucket.
+const localRemoteShutterRecords = new Map();
+const localRemoteShutterHandler = import("./scripts/remote-shutter-api.mjs").then(({ createRemoteShutterHandler }) =>
+  createRemoteShutterHandler({
+    async get(key) {
+      const value = localRemoteShutterRecords.get(key);
+      return value === undefined ? null : { json: async () => JSON.parse(value) };
+    },
+    async put(key, value) { localRemoteShutterRecords.set(key, value); },
+    async delete(key) { localRemoteShutterRecords.delete(key); },
+  })
+);
+app.post("/api/remote-shutter", async (req, res, next) => {
+  try {
+    const handler = await localRemoteShutterHandler;
+    const origin = req.get("origin");
+    const headers = { "Content-Type": "application/json" };
+    if (origin) headers.Origin = origin;
+    const response = await handler(new Request(req.protocol + "://" + req.get("host") + req.path, {
+      method: "POST", headers, body: JSON.stringify(req.body),
+    }));
+    res.status(response.status).set("Cache-Control", "no-store").type("json").send(await response.text());
+  } catch (error) { next(error); }
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     ok: true,

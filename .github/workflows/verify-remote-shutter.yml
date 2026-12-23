@@ -1,0 +1,113 @@
+name: Verify remote shutter
+on:
+  push:
+    branches:
+      - feature/remote-shutter
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: remote-shutter-verification
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        id: dependencies
+        run: npm ci
+      - name: Full unit suite, serial to avoid Node test-runner IPC failure
+        run: node --test --test-concurrency=1
+      - name: Install browser for rendered tests
+        id: browser
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: npx playwright install --with-deps chromium
+      - name: Verify Bluetooth online and offline, paired iPhone, and readiness
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npx playwright test browser/remote-shutter.spec.js browser/booth-readiness.spec.js --workers=1
+
+  preview:
+    if: github.ref == 'refs/heads/feature/remote-shutter'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Confirm project production branch and deploy only the approved preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Cloudflare deployment token is not configured for this branch."
+            exit 1
+          fi
+          npx --yes wrangler whoami --json > "$RUNNER_TEMP/remote-shutter-account.json"
+          node --input-type=module - "$RUNNER_TEMP/remote-shutter-account.json" "$RUNNER_TEMP/remote-shutter-account-id" <<'NODE'
+          import fs from "node:fs";
+          const who = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          const accounts = who.accounts || [];
+          const matching = [];
+          for (const account of accounts) {
+            if (!/^[a-f0-9]{32}$/i.test(account.id || "")) continue;
+            const response = await fetch("https://api.cloudflare.com/client/v4/accounts/" + account.id + "/pages/projects/decemeberbooth", {
+              headers: { Authorization: "Bearer " + process.env.CLOUDFLARE_API_TOKEN }
+            });
+            if (!response.ok) continue;
+            const body = await response.json();
+            if (body.success && body.result?.name === "decemeberbooth" && body.result?.subdomain === "decemeberbooth.pages.dev") {
+              matching.push({ id: account.id, project: body.result });
+            }
+          }
+          if (matching.length !== 1) throw new Error("Could not uniquely verify the Pages project; refusing deployment.");
+          const { id, project } = matching[0];
+          if (project.production_branch !== "main") throw new Error("Production branch is not confirmed as main; refusing deployment.");
+          fs.writeFileSync(process.argv[3], id, {mode: 0o600});
+          console.log("Confirmed production branch: main. Deploying preview only.");
+          NODE
+          CLOUDFLARE_ACCOUNT_ID="$(cat "$RUNNER_TEMP/remote-shutter-account-id")" npx --yes wrangler pages deploy . --project-name=decemeberbooth --branch=feature/remote-shutter
+      - name: Verify preview and live site separation
+        run: |
+          node --input-type=module <<'NODE'
+          const preview = "https://feature-remote-shutter.decemeberbooth.pages.dev";
+          const live = "https://decemeberbooth.pages.dev";
+          let html = "";
+          for (let attempt = 0; attempt < 8; attempt++) {
+            try {
+              const response = await fetch(preview + "/?verify=" + Date.now(), {cache:"no-store"});
+              if (response.ok) html = await response.text();
+              if (html.includes('id="remoteShutterEnabled"')) break;
+            } catch {}
+            await new Promise(resolve => setTimeout(resolve, 4000));
+          }
+          if (!html.includes('id="remoteShutterEnabled"')) throw new Error("Preview shutter controls not yet reachable.");
+          const liveResponse = await fetch(live + "/?verify=" + Date.now(), {cache:"no-store"});
+          if (!liveResponse.ok || (await liveResponse.text()).includes('id="remoteShutterEnabled"')) {
+            throw new Error("Could not verify production remained on the original app.");
+          }
+          const api = async (action, data = {}) => {
+            const response = await fetch(preview + "/api/remote-shutter", {
+              method:"POST", headers:{"Content-Type":"application/json"},
+              body:JSON.stringify({ action, ...data })
+            });
+            if (!response.ok) throw new Error(action + " returned HTTP " + response.status);
+            return response.json();
+          };
+          const pair = await api("create");
+          try {
+            await api("status", {id:pair.id, token:pair.phoneToken});
+            await api("trigger", {id:pair.id, token:pair.phoneToken});
+            const result = await api("poll", {id:pair.id, token:pair.boothToken});
+            if (!result.command?.id) throw new Error("Preview API did not deliver the isolated test shutter command.");
+          } finally {
+            await api("close", {id:pair.id, token:pair.boothToken});
+          }
+          console.log("Preview confirmed:", preview, "- shutter API works; live booth unchanged.");
+          NODE
