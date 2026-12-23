@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="styles/app-setup.css">
   <link rel="stylesheet" href="styles/app-booth.css">
   <link rel="stylesheet" href="styles/app-guest.css">
-  <link rel="stylesheet" href="final-preview-sizing-fix.css?v=20261215-tablet-viewer">
+  <link rel="stylesheet" href="final-preview-sizing-fix.css?v=20261223-christmas-frame">
 </head>
 
 <body>
@@ -699,6 +699,10 @@
         </div>
       </div>
       <div id="videoWrap" class="view-landscape">
+        <div id="framePreviewStage">
+          <button id="framePreviousBtn" class="frame-cycle-arrow hidden" type="button" aria-label="Previous frame">
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
         <div id="videoContainer">
           <div id="overlayBackground" aria-hidden="true">
             <video id="photoBackgroundVideo" class="hidden" autoplay muted loop playsinline></video>
@@ -712,6 +716,14 @@
             <span class="rec-dot"></span>
             <span id="recordingTimer">REC 00:00</span>
           </div>
+        </div>
+          <button id="frameNextBtn" class="frame-cycle-arrow hidden" type="button" aria-label="Next frame">
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div id="stripDesignPreview" class="hidden" aria-live="polite">
+          <img alt="Selected print strip design" id="stripDesignImage">
+          <span id="stripDesignName"></span>
         </div>
         <div id="captureStatusBar" aria-live="polite">
           <span id="livePhotoStatus" class="capture-status-pill hidden">Live Photo</span>

@@ -1,3 +1,11 @@
+# Christmas camera and review refinements (2026-12-23)
+
+- Real-device operator feedback: Christmas artwork loader still appeared; strip live and print crop differed; portrait strip overflowed final preview; photo-type sound was disliked; too much margin around live view.
+- Christmas artwork never blocks normal controls while a still image loads. Frame arrows cycle the real single-photo frames or strip templates, and the selected strip uses its actual print-slot aspect before and during shooting. The small print design preview shows the selected complete strip layout separately from the large posing window.
+- Landscape and portrait review fit a real portrait strip into a bounded grid. The QR remains square. Styled arrows reserve their own space and the camera uses more of the available viewport without distorting its ratio.
+- Short recorded CC0 sleigh-bell selection cue; other uploaded effects untouched. Stable cache URLs and deferred preloading of neighboring frames reduce repeat downloads.
+- Validation: scoped tests and a full hosted suite/preview gate; physical user-device retest required. Production unchanged.
+
 # Christmas guest-flow improvement (2026-12-23)
 
 - Scope: Christmas for Kids only for the larger steady QR, scan instructions, 2.6-second thank-you, warmed assigned screen artwork and sounds, and immediate strip preview.

@@ -378,7 +378,7 @@ export function createViewportModule(__appRuntimeContext) {
   function syncBoothModeButtons() {
     document.querySelectorAll("#controls .mode-btn").forEach((button) => {
       const buttonMode = button.dataset.mode || "";
-      const hidden = buttonMode === "live-photo" && !__appRuntimeContext.getLivePhotoEnabled();
+      const hidden = buttonMode === "live-photo" && (!__appRuntimeContext.getLivePhotoEnabled() || __appRuntimeContext.isChristmasKidsFlow());
       button.classList.toggle("hidden", hidden);
       if (hidden && __appRuntimeContext.mode === "live-photo") __appRuntimeContext.mode = "still-photo";
       const isActive = buttonMode === __appRuntimeContext.mode;

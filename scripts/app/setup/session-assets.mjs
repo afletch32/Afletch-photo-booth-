@@ -41,6 +41,7 @@ export function createSessionAssetsModule(__appRuntimeContext) {
       if (!src) return src;
       const lower = String(src).toLowerCase();
       if (lower.startsWith("data:") || lower.startsWith("blob:")) return src;
+      if (__appRuntimeContext.isChristmasKidsFlow() && (/^\/?assets\/themes\/christmas-kids\//i.test(src) || /res\.cloudinary\.com\/[^/]+\/[^/]+\/upload\/v\d+\//i.test(src))) return src;
       return src + (src.includes("?") ? "&" : "?") + "v=" + __appRuntimeContext.SESSION_BUST;
     } catch (_) {
       return src;

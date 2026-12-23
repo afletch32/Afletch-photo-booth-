@@ -527,6 +527,15 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     } else {
       __appRuntimeContext.captureAspectRatio = null;
     }
+    const isChristmasStrip = __appRuntimeContext.isChristmasKidsFlow() && __appRuntimeContext.getSelectedCaptureMode() === "strip";
+    const booth = __appRuntimeContext.DOM.boothScreen;
+    if (isChristmasStrip && __appRuntimeContext.captureAspectRatio) {
+      booth?.classList.add("christmas-strip-crop");
+      booth?.style.setProperty("--strip-slot-aspect", String(__appRuntimeContext.captureAspectRatio));
+    } else {
+      booth?.classList.remove("christmas-strip-crop");
+      booth?.style.removeProperty("--strip-slot-aspect");
+    }
     updateCaptureAspect();
   }
 
@@ -621,7 +630,7 @@ export function createCaptureFlowModule(__appRuntimeContext) {
 
   function warmThemeSoundEffects(theme) {
     if (!__appRuntimeContext.isChristmasKidsFlow() || !__appRuntimeContext.getThemeSoundsEnabled()) return;
-    const urls = [...new Set(Object.values(theme.soundEffects || {}).flat()
+    const urls = [...new Set([...Object.values(theme.soundEffects || {}).flat(), "/assets/themes/christmas-kids/sounds/photo-type-sleigh-bell.mp3"]
       .filter((value) => typeof value === "string" && value.trim())
       .map((value) => value.trim()))].slice(0, 16);
     for (const [url, audio] of preloadedSoundEffects) {
@@ -660,6 +669,10 @@ export function createCaptureFlowModule(__appRuntimeContext) {
         .forEach(add);
       const backgrounds = Array.isArray(theme.backgrounds) ? theme.backgrounds : [];
       add(backgrounds.find((entry) => String(__appRuntimeContext.getAssetEntrySrc(entry)).toLowerCase().includes(orientation)) || backgrounds[0]);
+      if (__appRuntimeContext.isChristmasKidsFlow()) {
+        __appRuntimeContext.filterPhotoOverlaysByOrientation(__appRuntimeContext.getOverlayList(theme), orientation).slice(0, 2).forEach(add);
+        __appRuntimeContext.filterAssetsForMode(__appRuntimeContext.getTemplateList(theme), "strip").slice(0, 2).forEach(add);
+      }
       sources.forEach((src) => loadImage(src).catch(() => {}));
     });
   }
@@ -1375,9 +1388,9 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     return typeof soundEffects[kind] === "string" && Boolean(soundEffects[kind].trim());
   }
 
-  function playThemeSoundEffect(kind, { afterCurrent = false } = {}) {
+  function playThemeSoundEffect(kind, { afterCurrent = false, sourceOverride = "" } = {}) {
     if (!__appRuntimeContext.boothAudioEnabled || !__appRuntimeContext.getThemeSoundsEnabled()) return false;
-    const src = getThemeSoundEffect(kind);
+    const src = sourceOverride || getThemeSoundEffect(kind);
     if (!src) return false;
 
     const start = () => {

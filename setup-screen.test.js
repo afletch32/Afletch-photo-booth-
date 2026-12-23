@@ -1483,14 +1483,15 @@ test("guest booths use the filter preset selected by the admin", () => {
   );
 });
 
-test("booth overlay chooser uses a single full-screen panel trigger", () => {
+test("booth overlay chooser keeps the full-screen panel outside the Christmas flow", () => {
   const html = readProjectFile("index.html");
   const app = readProjectFile("scripts/app.js");
   assert.ok(html.includes('id="overlayPickerButton"'));
   assert.ok(html.includes('id="mobileSettingsSheet"'));
   assert.ok(html.includes("Choose a frame"));
   assert.ok(!html.includes("frameCarouselName"));
-  assert.ok(!html.includes("framePrevBtn") && !html.includes("frameNextBtn"));
+  assert.ok(html.includes('id="framePreviousBtn"') && html.includes('id="frameNextBtn"'));
+  assert.ok(app.includes("syncChristmasFrameArrows(show)"));
   assert.ok(app.includes("function syncOverlayPickerUi()"));
   assert.ok(!app.includes("function moveBoothFrame(direction)"));
   assert.ok(!app.includes("const first = getFirstPhotoOverlayForOrientation(next);"));

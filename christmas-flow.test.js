@@ -80,10 +80,10 @@ test("Christmas preloads its assigned clips and reuses them without playing them
     const module = createCaptureFlowModule(app);
     module.warmThemeSoundEffects(theme);
     module.warmThemeSoundEffects(theme);
-    assert.deepEqual(instances.map(audio => audio.src), ["welcome.mp3", "bell.mp3", "sparkle.mp3"]);
+    assert.deepEqual(instances.map(audio => audio.src), ["welcome.mp3", "bell.mp3", "sparkle.mp3", "/assets/themes/christmas-kids/sounds/photo-type-sleigh-bell.mp3"]);
     assert.ok(instances.every(audio => audio.loaded === 1 && audio.played === 0));
     assert.equal(module.playThemeSoundEffect("countdown"), true);
-    assert.equal(instances.length, 3);
+    assert.equal(instances.length, 4);
     assert.equal(instances[1].played, 1);
   } finally { global.Audio = oldAudio; }
 });

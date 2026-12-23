@@ -1,5 +1,5 @@
 // Bump these to force one-time invalidation when changing strategies.
-const APP_SHELL_CACHE = "pb-app-shell-v113";
+const APP_SHELL_CACHE = "pb-app-shell-v114";
 const RUNTIME_CACHE = "pb-runtime-v5";
 const SHARE_CACHE = "pb-share-v1";
 const OFFLINE_ASSETS_CACHE = "pb-offline-assets-v1";
@@ -22,7 +22,7 @@ const APP_SHELL_ASSETS = [
   "styles/app-setup.css",
   "styles/app-booth.css",
   "styles/app-guest.css",
-  "final-preview-sizing-fix.css?v=20261215-tablet-viewer",
+  "final-preview-sizing-fix.css?v=20261223-christmas-frame",
   "scripts/app.js",
   "scripts/app.js?v=20261028-wedding-theme-packs",
   "scripts/app/state.mjs",
@@ -75,6 +75,7 @@ const APP_SHELL_ASSETS = [
   "scripts/theme-sound-utils.mjs",
   "scripts/beauty/presets.mjs",
   "scripts/beauty/tracker-worker.mjs",
+  "assets/themes/christmas-kids/sounds/photo-type-sleigh-bell.mp3",
 ];
 
 // Always take control ASAP, then keep a complete, lightweight app shell ready.
