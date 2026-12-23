@@ -17,11 +17,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm ci
-      - name: Full unit suite
-        run: npm test
+          node-version: 24
+      - name: Install dependencies
+        id: dependencies
+        run: npm ci
+      - name: Full unit suite, serial to avoid Node test-runner IPC failure
+        run: node --test --test-concurrency=1
       - name: Install browser for rendered tests
+        id: browser
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npx playwright install --with-deps chromium
       - name: Verify Bluetooth online and offline, paired iPhone, and readiness
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: npx playwright test browser/remote-shutter.spec.js browser/booth-readiness.spec.js --workers=1
