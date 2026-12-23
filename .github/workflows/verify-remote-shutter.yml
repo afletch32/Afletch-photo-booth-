@@ -49,18 +49,30 @@ jobs:
             echo "::error::Cloudflare deployment token is not configured for this branch."
             exit 1
           fi
-          npx --yes wrangler pages project list --json > "$RUNNER_TEMP/remote-shutter-projects.json"
-          node - "$RUNNER_TEMP/remote-shutter-projects.json" <<'NODE'
-          const fs = require("node:fs");
-          const raw = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-          const projects = Array.isArray(raw) ? raw : (raw.result || []);
-          const project = projects.find(p => (p.name || p["Project Name"] || p.projectName) === "decemeberbooth");
-          if (!project) throw new Error("Could not verify the existing Pages project.");
-          const production = project.production_branch || project.productionBranch || project["Production Branch"];
-          if (production !== "main") throw new Error("Production branch is not confirmed as main; refusing deployment.");
+          npx --yes wrangler whoami --json > "$RUNNER_TEMP/remote-shutter-account.json"
+          node --input-type=module - "$RUNNER_TEMP/remote-shutter-account.json" "$RUNNER_TEMP/remote-shutter-account-id" <<'NODE'
+          import fs from "node:fs";
+          const who = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          const accounts = who.accounts || [];
+          const matching = [];
+          for (const account of accounts) {
+            if (!/^[a-f0-9]{32}$/i.test(account.id || "")) continue;
+            const response = await fetch("https://api.cloudflare.com/client/v4/accounts/" + account.id + "/pages/projects/decemeberbooth", {
+              headers: { Authorization: "Bearer " + process.env.CLOUDFLARE_API_TOKEN }
+            });
+            if (!response.ok) continue;
+            const body = await response.json();
+            if (body.success && body.result?.name === "decemeberbooth" && body.result?.subdomain === "decemeberbooth.pages.dev") {
+              matching.push({ id: account.id, project: body.result });
+            }
+          }
+          if (matching.length !== 1) throw new Error("Could not uniquely verify the Pages project; refusing deployment.");
+          const { id, project } = matching[0];
+          if (project.production_branch !== "main") throw new Error("Production branch is not confirmed as main; refusing deployment.");
+          fs.writeFileSync(process.argv[3], id, {mode: 0o600});
           console.log("Confirmed production branch: main. Deploying preview only.");
           NODE
-          npx --yes wrangler pages deploy . --project-name=decemeberbooth --branch=feature/remote-shutter
+          CLOUDFLARE_ACCOUNT_ID="$(cat "$RUNNER_TEMP/remote-shutter-account-id")" npx --yes wrangler pages deploy . --project-name=decemeberbooth --branch=feature/remote-shutter
       - name: Verify preview and live site separation
         run: |
           node --input-type=module <<'NODE'
