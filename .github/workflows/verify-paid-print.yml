@@ -1,0 +1,34 @@
+name: Paid print flow QA
+on:
+  push:
+    branches: [qa/paid-print-flow]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Inspect live public checkout configuration (read only)
+        run: |
+          node --input-type=module <<'NODE'
+          import {randomUUID} from "node:crypto";
+          for (const host of ["https://decemeberbooth.pages.dev", "https://feature-remote-shutter.decemeberbooth.pages.dev"]) {
+            const configResponse = await fetch(host + "/api/paypal/config", {cache:"no-store"});
+            const config = await configResponse.json();
+            const printQueueResponse = await fetch(host + "/api/print-queue?eventId=qa-probe-" + randomUUID(), {cache:"no-store"});
+            const queue = await printQueueResponse.json();
+            const returnPage = await fetch(host + "/pay-print?flow=cancel", {cache:"no-store"});
+            console.log(JSON.stringify({host, configHttp:configResponse.status, configured:config.configured, environment:config.environment, defaultAmount:config.amount, currency:config.currency, publicClientIdPresent:!!config.clientId, emptyTestQueueHttp:printQueueResponse.status, emptyTestQueue:queue.items?.length===0, staffAuthRequired:queue.staffAuthRequired, returnPageHttp:returnPage.status, returnPageExists:(await returnPage.text()).includes("payment-status")}));
+          }
+          NODE
+      - name: Payment and queue unit tests (no real payment)
+        run: node --test --test-concurrency=1 paypal-print-utils.test.js photo-share-print-order.test.js paid-print-device.test.js pages-functions.test.js print-flow.test.js server.test.js
+      - run: npx playwright install --with-deps chromium
+      - name: Guest checkout, price persistence and staff queue browser tests
+        run: npx playwright test browser/paypal-checkout.spec.js browser/print-mode-persistence.spec.js browser/staff-print-preview.spec.js --workers=1
