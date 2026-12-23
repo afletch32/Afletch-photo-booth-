@@ -1249,6 +1249,12 @@ export function createCaptureFlowModule(__appRuntimeContext) {
               lastShotImg.style.display = "none";
             }
           } catch (_) {}
+          if (christmas) {
+            // The previous still should not obscure the live posing view for the next shot.
+            __appRuntimeContext.clearPreviewFreezeFrame();
+            __appRuntimeContext.clearOverlayPreviewSurface();
+            __appRuntimeContext.DOM.boothScreen?.classList.remove("countdown-mode");
+          }
           const remaining = 3000 - (lastShotImg ? 1200 : 0);
           if (remaining > 0) await delay(remaining);
         }
@@ -1388,7 +1394,12 @@ export function createCaptureFlowModule(__appRuntimeContext) {
       audio.onended = () => {
         if (__appRuntimeContext.boothThemeAudio === audio) __appRuntimeContext.boothThemeAudio = null;
       };
-      audio.play().catch(() => {});
+      audio.play().catch(() => {
+        if (!__appRuntimeContext.isChristmasKidsFlow() || __appRuntimeContext.boothThemeAudio !== audio) return;
+        __appRuntimeContext.boothThemeAudio = null;
+        const fallback = __appRuntimeContext.THEME_SOUND_SLOTS?.find(slot => slot.key === kind)?.fallbackCue;
+        if (fallback) playBoothSound(fallback);
+      });
     };
 
     const current = __appRuntimeContext.boothThemeAudio;
@@ -1780,6 +1791,7 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     updateCountdownFontSize,
     loadImage,
     preloadThemeOrientationAssets,
+    warmThemeSoundEffects,
     showChristmasStripWhileUploading,
     cacheActiveThemeOrientation,
     loadDrawableMedia,

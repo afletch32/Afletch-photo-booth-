@@ -1765,9 +1765,12 @@
   align-content: space-between;
 }
 #boothScreen.christmas-kids-flow #qrCodeContainer h2 {
-  color: #fff;
+  color: #173b2b;
   font-size: clamp(1.35rem, 2.15vw, 2rem);
   line-height: 1.05;
+}
+#boothScreen.christmas-kids-flow.has-theme-share-screen.share-mode #qrCodeContainer h2 {
+  color: #fff;
 }
 #boothScreen.christmas-kids-flow #qrCode {
   width: min(100%, 320px);

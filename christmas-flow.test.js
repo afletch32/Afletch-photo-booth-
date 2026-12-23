@@ -61,3 +61,29 @@ test("Christmas strip upload failure stays distinct from success or queued deliv
     assert.deepEqual(statuses, [expected]);
   }
 });
+
+test("Christmas preloads its assigned clips and reuses them without playing them at load", async () => {
+  const { createCaptureFlowModule } = await import("./scripts/app/booth/capture-flow.mjs");
+  const oldAudio = global.Audio;
+  const instances = [];
+  global.Audio = class {
+    constructor(src) { this.src = src; this.loaded = 0; this.played = 0; this.paused = true; instances.push(this); }
+    load() { this.loaded++; }
+    play() { this.played++; this.paused = false; return Promise.resolve(); }
+    pause() { this.paused = true; }
+    removeAttribute() {}
+  };
+  try {
+    const theme = { soundEffects: { start: "welcome.mp3", countdown: "bell.mp3", goodbye: "sparkle.mp3" } };
+    const app = { activeTheme: theme, isChristmasKidsFlow: () => true, getThemeSoundsEnabled: () => true,
+      boothAudioEnabled: true, themeSoundEffectIndexes: new WeakMap() };
+    const module = createCaptureFlowModule(app);
+    module.warmThemeSoundEffects(theme);
+    module.warmThemeSoundEffects(theme);
+    assert.deepEqual(instances.map(audio => audio.src), ["welcome.mp3", "bell.mp3", "sparkle.mp3"]);
+    assert.ok(instances.every(audio => audio.loaded === 1 && audio.played === 0));
+    assert.equal(module.playThemeSoundEffect("countdown"), true);
+    assert.equal(instances.length, 3);
+    assert.equal(instances[1].played, 1);
+  } finally { global.Audio = oldAudio; }
+});

@@ -54,7 +54,7 @@ export async function onRequest(context) {
   const id = String(context.params && context.params.id || "").trim();
   if (!id || !context.env || !context.env.THEMES_KV) return page("<h1>Photo unavailable</h1><p>This share link is not configured.</p>", 404);
   const raw = await context.env.THEMES_KV.get(`share:${id}`);
-  if (!raw) return page("<h1>Your photo is saved</h1><p>Please check back later. The booth is still finishing the upload.</p>");
+  if (!raw) return page("<h1>Your photo is being prepared</h1><p>The booth may still be uploading it. Keep this link and check again in a moment.</p><button class=\"order-button\" type=\"button\" onclick=\"location.reload()\">Check again</button>");
   let item;
   try { item = JSON.parse(raw); } catch (_) { item = null; }
   const url = String(item && item.secure_url || "").trim();

@@ -1,5 +1,12 @@
 const { test, expect } = require("@playwright/test");
 
+test.use({
+  launchOptions: {
+    args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+  },
+  permissions: ["camera"],
+});
+
 for (const viewport of [{ width: 1366, height: 1024 }, { width: 1024, height: 1366 }, { width: 390, height: 844 }]) {
   test(`Christmas guest flow at ${viewport.width}x${viewport.height}`, async ({ page }) => {
     test.setTimeout(60_000);
@@ -31,6 +38,7 @@ for (const viewport of [{ width: 1366, height: 1024 }, { width: 1024, height: 13
     await expect(page.locator("#welcomeChoiceImg")).not.toBeVisible();
     await page.locator("#startButton").click({ force: true });
     await expect(page.locator("#welcomeChoiceImg")).toBeVisible();
+    await expect(page.locator("#welcomeScreen")).not.toHaveClass(/welcome-transitioning/);
     await expect(page.locator("#welcomeImg")).not.toBeVisible();
     await expect(page.locator("#welcomeScreen")).not.toHaveClass(/custom-artwork-loading/);
     await page.locator('[data-welcome-mode="still-photo"]').click({ force: true });
@@ -57,6 +65,7 @@ for (const viewport of [{ width: 1366, height: 1024 }, { width: 1024, height: 13
     await expect.poll(() => page.locator("#welcomeChoiceImg").evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
     await page.locator("#startButton").click({ force: true });
     await expect(page.locator("#welcomeChoiceImg")).toBeVisible();
+    await expect(page.locator("#welcomeScreen")).not.toHaveClass(/welcome-transitioning/);
     await page.locator('[data-welcome-mode="strip"]').click({ force: true });
     await expect(page.locator("#captureBtn")).toHaveText(/START STRIP/i);
     await page.locator("#captureBtn").click({ force: true });
@@ -66,13 +75,6 @@ for (const viewport of [{ width: 1366, height: 1024 }, { width: 1024, height: 13
 }
 
 test.describe("Christmas strip capture with delayed upload", () => {
-  test.use({
-    launchOptions: {
-      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
-    },
-    permissions: ["camera"],
-  });
-
   test("three real simulated frames compose before the mocked upload returns", async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 1366, height: 1024 });
@@ -113,12 +115,14 @@ test.describe("Christmas strip capture with delayed upload", () => {
     await expect(page.locator("#welcomeScreen")).not.toHaveClass(/custom-artwork-loading/);
     await page.locator("#startButton").click({ force: true });
     await expect(page.locator("#welcomeChoiceImg")).toBeVisible();
+    await expect(page.locator("#welcomeScreen")).not.toHaveClass(/welcome-transitioning/);
     await page.locator('[data-welcome-mode="strip"]').click({ force: true });
     await expect(page.locator("#captureBtn")).toHaveText(/START STRIP/i);
     await page.locator("#captureBtn").click({ force: true });
     try {
       await expect(page.locator("#stripProgress")).toHaveText("Photo 1 of 3", { timeout: 10000 });
       await expect(page.locator("#stripProgress")).toHaveText("Photo 2 of 3", { timeout: 10000 });
+      await expect(page.locator("#livePreviewCanvas")).toBeVisible();
       await expect(page.locator("#stripProgress")).toHaveText("Photo 3 of 3", { timeout: 10000 });
       await expect(page.locator("#finalPreview")).toHaveClass(/show/, { timeout: 20000 });
       await expect(page.locator("#qrCodeContainer")).toHaveAttribute("data-ready", "true");
