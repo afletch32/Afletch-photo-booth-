@@ -1,6 +1,7 @@
 const { test, expect } = require("@playwright/test");
 
-for (const offline of [false, true]) {\n  test(`Bluetooth shutter works ${offline ? "offline" : "online"} and ignores share`, async ({ page, context }) => {
+for (const offline of [false, true]) {
+  test(`Bluetooth shutter works ${offline ? "offline" : "online"} and ignores share`, async ({ page, context }) => {
   await context.addInitScript(() => localStorage.setItem("photoboothRemoteShutter", JSON.stringify({ enabled: true, keys: ["Space"] })));
   await page.goto("/?testMode=booth&qaState=capture", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#captureBtn")).toBeVisible();
