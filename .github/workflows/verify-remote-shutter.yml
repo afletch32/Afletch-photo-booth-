@@ -1,0 +1,27 @@
+name: Verify remote shutter
+on:
+  push:
+    branches:
+      - feature/remote-shutter
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: remote-shutter-verification
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - name: Full unit suite
+        run: npm test
+      - name: Install browser for rendered tests
+        run: npx playwright install --with-deps chromium
+      - name: Verify Bluetooth online and offline, paired iPhone, and readiness
+        run: npx playwright test browser/remote-shutter.spec.js browser/booth-readiness.spec.js --workers=1
