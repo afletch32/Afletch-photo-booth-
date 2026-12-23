@@ -1858,3 +1858,23 @@
   pointer-events: none;
 }
 #stripProgress.hidden { display: none !important; }
+
+/* An artwork fallback is still a real guest screen, not a spinner. Keep
+   its touch targets fixed and do not reuse the floating-dot loading motif. */
+#boothScreen.christmas-kids-flow #welcomeScreen:not(.custom-idle-screen):not(.custom-photo-choice-screen)::before,
+#boothScreen.christmas-kids-flow #welcomeScreen:not(.custom-idle-screen):not(.custom-photo-choice-screen)::after {
+  display: none !important;
+}
+#boothScreen.christmas-kids-flow #welcomeScreen:not(.custom-idle-screen):not(.custom-photo-choice-screen) #welcomeOverlay {
+  animation: none;
+  transform: none;
+  backdrop-filter: none;
+}
+#boothScreen.christmas-kids-flow #welcomeScreen:not(.custom-photo-choice-screen) #welcomeOverlay[data-step="mode"] .welcome-mode-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 600px) {
+  #boothScreen.christmas-kids-flow #welcomeScreen:not(.custom-photo-choice-screen) #welcomeOverlay[data-step="mode"] .welcome-mode-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
