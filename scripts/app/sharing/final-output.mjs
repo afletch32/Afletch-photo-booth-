@@ -1,4 +1,24 @@
 export function createFinalOutputModule(__appRuntimeContext) {
+  let finalRenderId = 0;
+
+  function invalidateFinalOutput() {
+    finalRenderId++;
+  }
+
+  function syncFinalUploadHint(uploadState) {
+    const hint = __appRuntimeContext.DOM.qrHint;
+    if (!hint) return;
+    const status = uploadState?.status;
+    hint.textContent = status === "queued"
+      ? "Your photo strip is saved. Keep the QR link; it will be available after upload."
+      : status === "failed"
+        ? "Photo upload failed. Ask the attendant for help."
+        : status === "pending"
+          ? "Your photo strip is uploading. Scan now and save it when it is ready."
+          : "";
+    hint.style.display = hint.textContent ? "block" : "none";
+  }
+
   async function composeStrip(template, photos, options = {}) {
     const bg = await __appRuntimeContext.loadImage(template.src);
     const enhancedPhotos = [];
@@ -479,6 +499,7 @@ export function createFinalOutputModule(__appRuntimeContext) {
     __appRuntimeContext.capturePreviewFrozen = false;
     const keepFinalStrip = !!options.keepFinalStrip;
     const keepFinalLive = !!options.keepFinalLive;
+    __appRuntimeContext.DOM.stripProgress?.classList.add("hidden");
     if (__appRuntimeContext.DOM.countdownOverlay) {
       __appRuntimeContext.DOM.countdownOverlay.classList.remove("show");
       __appRuntimeContext.DOM.countdownOverlay.textContent = "";
@@ -536,7 +557,7 @@ export function createFinalOutputModule(__appRuntimeContext) {
     __appRuntimeContext.playThemeCue("goodbye", "goodbye");
     setTimeout(() => {
       if (__appRuntimeContext.DOM.goodbyeOverlay) __appRuntimeContext.DOM.goodbyeOverlay.classList.remove("show");
-    }, 1400);
+    }, __appRuntimeContext.getGoodbyeDurationMs());
   }
 
   function setupFinalExperienceActions() {
@@ -559,6 +580,8 @@ export function createFinalOutputModule(__appRuntimeContext) {
   }
 
   function showFinal(url, options = {}) {
+    const renderId = ++finalRenderId;
+    const isCurrent = () => renderId === finalRenderId;
     clearTimeout(__appRuntimeContext.hidePreviewTimer); // Clear any existing timer
     if (__appRuntimeContext.DOM.finishBoothBtn) __appRuntimeContext.DOM.finishBoothBtn.textContent = "Done";
     __appRuntimeContext.updateOutputSurfaceTrace({
@@ -622,7 +645,7 @@ export function createFinalOutputModule(__appRuntimeContext) {
     }
     let finalPreviewShown = false;
     const revealFinalPreview = () => {
-      if (finalPreviewShown) return;
+      if (finalPreviewShown || !isCurrent()) return;
       finalPreviewShown = true;
       resetTransientCaptureOverlays({
         keepFinalStrip: true,
@@ -660,7 +683,8 @@ export function createFinalOutputModule(__appRuntimeContext) {
           __appRuntimeContext.DOM.shareStatus.textContent = "Preparing QR";
           __appRuntimeContext.DOM.shareStatus.style.display = "inline-flex";
         }
-        renderQrCode(qrCanvas, __appRuntimeContext.lastShareUrl).then((qrRendered) => {
+        renderQrCode(qrCanvas, providedShareUrl, isCurrent).then((qrRendered) => {
+          if (!isCurrent()) return;
           if (qrContainer) {
             qrContainer.dataset.ready = qrRendered ? "true" : "false";
             qrContainer.dataset.pending = "false";
@@ -685,6 +709,7 @@ export function createFinalOutputModule(__appRuntimeContext) {
                 : "block";
           }
           if (qrRendered) {
+            if (options.uploadState) syncFinalUploadHint(options.uploadState);
             revealFinalSaveStage();
             __appRuntimeContext.playThemeSoundEffect("shareReady", { afterCurrent: true });
           }
@@ -708,6 +733,10 @@ export function createFinalOutputModule(__appRuntimeContext) {
         if (!__appRuntimeContext.cloudinaryEnabled() && __appRuntimeContext.DOM.qrHint) {
           __appRuntimeContext.DOM.qrHint.textContent = "Enable Cloudinary in Admin to show QR";
           __appRuntimeContext.DOM.qrHint.style.display = "block";
+        }
+        if (options.uploadState) {
+          syncFinalUploadHint(options.uploadState);
+          revealFinalSaveStage();
         }
       }
       __appRuntimeContext.updateOutputSurfaceTrace({
@@ -758,11 +787,12 @@ export function createFinalOutputModule(__appRuntimeContext) {
     // No local-QR fallback: only show QR when a public link is ready (handled above)
   }
 
-  async function renderQrCodeAtWidth(canvas, text, width = 360) {
+  async function renderQrCodeAtWidth(canvas, text, width = 360, isCurrent = () => true) {
     if (!canvas || !text) return false;
     let stage;
     try {
       const QRCode = await __appRuntimeContext.loadQrCodeLibrary();
+      if (!isCurrent()) return false;
       stage = document.createElement("div");
       stage.style.cssText = "position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden";
       document.body.appendChild(stage);
@@ -795,8 +825,8 @@ export function createFinalOutputModule(__appRuntimeContext) {
     }
   }
 
-  async function renderQrCode(canvas, text) {
-    return renderQrCodeAtWidth(canvas, text, 360);
+  async function renderQrCode(canvas, text, isCurrent) {
+    return renderQrCodeAtWidth(canvas, text, 360, isCurrent);
   }
 
   function copyEventGalleryLink() {
@@ -856,6 +886,8 @@ export function createFinalOutputModule(__appRuntimeContext) {
     showGoodbyeMoment,
     setupFinalExperienceActions,
     showFinal,
+    invalidateFinalOutput,
+    syncFinalUploadHint,
     renderQrCodeAtWidth,
     renderQrCode,
     copyEventGalleryLink,

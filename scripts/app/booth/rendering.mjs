@@ -937,6 +937,7 @@ export function createRenderingModule(__appRuntimeContext) {
     __appRuntimeContext.cacheActiveThemeOrientation(theme);
     __appRuntimeContext.logEffectiveAssetState(theme, "loadTheme");
     syncAdminUiWithTheme(themeKey, theme);
+    __appRuntimeContext.preloadWelcomeArtwork();
     __appRuntimeContext.renderAssetLibrary();
     __appRuntimeContext.updateLaunchSummary();
     __appRuntimeContext.syncSessionFontSearch();

@@ -1,3 +1,11 @@
+# Christmas guest-flow improvement (2026-12-23)
+
+- Scope: Christmas for Kids only for the larger steady QR, scan instructions, 2.6-second thank-you, warmed assigned screen artwork and sounds, and immediate strip preview.
+- The three-photo strip uses the existing capture ID and /share/{captureId}; upload and gallery registration continue in the background. No new photo store, payment changes, or artwork replacements.
+- Added unit tests for early preview and upload outcomes, and browser checks for both tablet orientations, phone-sized viewport, and the actual three-frame capture path with a fake camera and delayed mocked upload.
+- Validation: focused unit checks passed locally. Full suite and rendered checks must pass before preview deployment. Physical camera, sound, and real phone QR scan remain device checks.
+- Release: preview branch only, production unchanged pending review.
+
 - Codex project skill (2026-12-09): Added `skills/kiosk-flow-qa/SKILL.md` for capture, preview, share, reset, and operator launch checks. Existing theme-builder and overlay-maker skills were preserved. Physical camera, printer, QR, and kiosk-lock checks still require device verification when relevant.
 - Christmas strip layout revision (2026-11-02): Removed the leftover empty footer by spreading three equal photo openings down the full strip. The template has no banner, text, or penguins.
 - Christmas strip revision (2026-11-02): Removed the banner and penguin footer, completed the third icy frame, and aligned all six transparent openings to canonical print slots.

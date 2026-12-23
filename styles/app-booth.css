@@ -286,6 +286,7 @@
     #welcomeScreen.welcome-transitioning { pointer-events: none; }
     #boothBackgroundVideo,
     #welcomeImg,
+    #welcomeChoiceImg,
     #welcomeVideo {
       position: absolute;
       inset: 0;
@@ -296,6 +297,7 @@
     }
     #boothBackgroundVideo { z-index: 0; }
     #welcomeImg,
+    #welcomeChoiceImg,
     #welcomeVideo { z-index: -1; }
 
     #welcomeScreen.custom-idle-screen { overflow: hidden; background: #000 !important; }
@@ -323,6 +325,7 @@
       animation-direction: reverse;
     }
     #welcomeScreen.custom-idle-screen #welcomeImg,
+    #welcomeScreen.custom-idle-screen #welcomeChoiceImg,
     #welcomeScreen.custom-idle-screen #welcomeVideo { display: block !important; z-index: 0; }
     #welcomeScreen.custom-idle-screen #welcomeOverlay { position: absolute; inset: 0; z-index: 2; width: 100%; max-width: none; min-width: 0; max-height: none; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; animation: none; transform: none; overflow: visible; }
     #welcomeScreen.custom-idle-screen #welcomeEyebrow,
@@ -414,6 +417,7 @@
     #welcomeScreen.custom-idle-screen #startButton:focus-visible { outline: 4px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 7px #155eef, 0 12px 28px color-mix(in srgb, var(--accent) 38%, transparent); }
     #welcomeScreen.custom-photo-choice-screen { overflow: hidden; background: #000 !important; }
     #welcomeScreen.custom-photo-choice-screen #welcomeImg,
+    #welcomeScreen.custom-photo-choice-screen #welcomeChoiceImg,
     #welcomeScreen.custom-photo-choice-screen #welcomeVideo { display: block !important; z-index: 0; }
     #welcomeScreen.custom-photo-choice-screen #welcomeOverlay { position: absolute; inset: 0; z-index: 2; width: 100%; max-width: none; min-width: 0; max-height: none; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; animation: none; transform: none; overflow: visible; }
     #welcomeScreen.custom-photo-choice-screen #welcomeEyebrow,
@@ -1422,7 +1426,7 @@
       pointer-events: none;
     }
 
-    #welcomeImg {
+    #welcomeImg, #welcomeChoiceImg {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -1833,3 +1837,24 @@
       font-weight: 800;
       box-shadow: 0 8px 18px rgba(58, 88, 78, 0.1);
     }
+
+/* Keep preloaded artwork in the DOM without painting the inactive role. */
+#welcomeScreen #welcomeImg.hidden,
+#welcomeScreen #welcomeChoiceImg.hidden,
+#welcomeScreen #welcomeVideo.hidden { display: none !important; }
+#stripProgress {
+  position: absolute;
+  top: clamp(64px, 10dvh, 100px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  padding: 10px 24px;
+  border: 2px solid rgba(255,255,255,.9);
+  border-radius: 999px;
+  background: #173b2b;
+  color: white;
+  font: 800 clamp(1rem, 2.4vw, 1.5rem) var(--font-label);
+  white-space: nowrap;
+  pointer-events: none;
+}
+#stripProgress.hidden { display: none !important; }

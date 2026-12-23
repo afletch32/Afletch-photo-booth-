@@ -1558,7 +1558,7 @@ test("final share QR is only marked ready after rendering succeeds", () => {
   );
 
   assert.ok(
-    appScript.includes("async function renderQrCode(canvas, text)") &&
+    appScript.includes("async function renderQrCode(canvas, text, isCurrent)") &&
       appScript.includes("loadQrCodeLibrary") &&
       libraryLoader.includes(
         '"/scripts/vendor/qrcode.js"'
@@ -1611,7 +1611,7 @@ test("share-ready QR remains large and print ordering is handled from the guest 
   assert.ok(!qrMarkup.includes('id="finalPrintActions"'));
   assert.ok(!qrMarkup.includes('id="requestPrintBtn"'));
   assert.ok(html.includes("width: min(100%, 340px);"));
-  assert.ok(appScript.includes("renderQrCodeAtWidth(canvas, text, 360)"));
+  assert.ok(appScript.includes("renderQrCodeAtWidth(canvas, text, 360, isCurrent)"));
   assert.ok(appScript.includes("new QRCode(stage, {"));
   assert.ok(!appScript.includes("enqueueFinalPrintIfNeeded"));
   assert.ok(!html.includes("Love your photos?"));

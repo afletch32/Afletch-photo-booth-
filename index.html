@@ -753,6 +753,7 @@
       <span class="overlay-picker-label">Choose a frame</span>
       <span class="overlay-picker-chevron" aria-hidden="true">›</span>
     </button>
+    <div id="stripProgress" class="hidden" role="status" aria-live="polite"></div>
     <div id="countdownOverlay"></div>
     <div id="flashOverlay"></div>
     <div id="goodbyeOverlay" aria-live="polite">
@@ -822,7 +823,8 @@
       </div>
     </div>
     <div id="welcomeScreen">
-      <img id="welcomeImg" alt="" />
+      <img id="welcomeImg" class="hidden" alt="" />
+      <img id="welcomeChoiceImg" class="hidden" alt="" />
       <video id="welcomeVideo" class="hidden" autoplay muted loop playsinline aria-hidden="true"></video>
       <div id="welcomeOverlay">
         <div id="welcomeEyebrow" class="welcome-eyebrow">Choose your demo</div>

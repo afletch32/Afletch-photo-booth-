@@ -772,7 +772,24 @@ export function createImagingModule(__appRuntimeContext) {
   }
 
   function getWelcomeArtworkMedia(entry) {
-    return __appRuntimeContext.isVideoAsset(entry) ? __appRuntimeContext.DOM.welcomeVideo : __appRuntimeContext.DOM.welcomeImg;
+    if (__appRuntimeContext.isVideoAsset(entry)) return __appRuntimeContext.DOM.welcomeVideo;
+    return entry?.role === "photo-choice"
+      ? __appRuntimeContext.DOM.welcomeChoiceImg || __appRuntimeContext.DOM.welcomeImg
+      : __appRuntimeContext.DOM.welcomeImg;
+  }
+
+  // Keep the exact assigned still artwork in two independent image elements.
+  // Swapping visibility reuses decoded pixels, including on later guests.
+  function preloadWelcomeArtwork() {
+    if (!__appRuntimeContext.isChristmasKidsFlow()) return;
+    for (const [entry, media] of [
+      [selectIdleScreenEntry(), __appRuntimeContext.DOM.welcomeImg],
+      [selectPhotoChoiceScreenEntry(), __appRuntimeContext.DOM.welcomeChoiceImg],
+    ]) {
+      if (!entry || !media || __appRuntimeContext.isVideoAsset(entry)) continue;
+      const src = __appRuntimeContext.getAssetEntrySrc(entry);
+      if (src && media.getAttribute("src") !== src) media.src = src;
+    }
   }
 
   function positionIdleStartHotspot(entry) {
@@ -810,11 +827,11 @@ export function createImagingModule(__appRuntimeContext) {
     clearCustomArtworkLoadTimer();
     if (__appRuntimeContext.DOM.welcomeScreen) __appRuntimeContext.DOM.welcomeScreen.classList.remove("custom-idle-screen", "custom-photo-choice-screen", "marquee-start-screen", "artwork-start-hotspot-screen");
     if (__appRuntimeContext.DOM.welcomeScreen) __appRuntimeContext.DOM.welcomeScreen.classList.remove("custom-artwork-loading");
-    if (__appRuntimeContext.DOM.welcomeImg) {
-      __appRuntimeContext.DOM.welcomeImg.onload = null;
-      __appRuntimeContext.DOM.welcomeImg.onerror = null;
-      __appRuntimeContext.DOM.welcomeImg.src = "";
-      __appRuntimeContext.DOM.welcomeImg.classList.add("hidden");
+    for (const image of [__appRuntimeContext.DOM.welcomeImg, __appRuntimeContext.DOM.welcomeChoiceImg]) {
+      if (!image) continue;
+      image.onload = null;
+      image.onerror = null;
+      image.classList.add("hidden");
     }
     if (__appRuntimeContext.DOM.welcomeVideo) {
       __appRuntimeContext.DOM.welcomeVideo.onloadedmetadata = null;
@@ -870,6 +887,7 @@ export function createImagingModule(__appRuntimeContext) {
       __appRuntimeContext.showToast("Theme artwork could not load. Showing the standard screen.");
     };
     if (__appRuntimeContext.DOM.welcomeImg) __appRuntimeContext.DOM.welcomeImg.classList.add("hidden");
+    if (__appRuntimeContext.DOM.welcomeChoiceImg) __appRuntimeContext.DOM.welcomeChoiceImg.classList.add("hidden");
     if (__appRuntimeContext.DOM.welcomeVideo) __appRuntimeContext.DOM.welcomeVideo.classList.add("hidden");
     startCustomArtworkLoadFallback(fail);
     if (__appRuntimeContext.isVideoAsset(entry)) {
@@ -887,8 +905,9 @@ export function createImagingModule(__appRuntimeContext) {
       media.onerror = fail;
       if (media.getAttribute("src") !== src) {
         media.src = src;
-      } else if (media.currentSrc === media.src && media.complete && media.naturalWidth > 0) {
-        // Safari may not emit another load event for an already displayed image.
+      }
+      if (media.currentSrc === media.src && media.complete && media.naturalWidth > 0) {
+        // Safari may not emit another load event for already decoded artwork.
         finish();
       }
     }
@@ -926,6 +945,7 @@ export function createImagingModule(__appRuntimeContext) {
     __appRuntimeContext.updateShowcaseDemoUi();
     __appRuntimeContext.syncBoothPersonality();
     __appRuntimeContext.syncWelcomeLogo();
+    preloadWelcomeArtwork();
     __appRuntimeContext.setBoothControlsVisible(false);
     if (__appRuntimeContext.DOM.boothScreen) __appRuntimeContext.DOM.boothScreen.classList.add("welcome-active");
     if (__appRuntimeContext.DOM.confirmModal) __appRuntimeContext.DOM.confirmModal.style.display = "none";
@@ -1642,6 +1662,7 @@ export function createImagingModule(__appRuntimeContext) {
     startCustomArtworkLoadFallback,
     clearCustomIdleScreen,
     positionPhotoChoiceHotspots,
+    preloadWelcomeArtwork,
     loadWelcomeArtwork,
     applyCustomPhotoChoiceScreen,
     applyCustomIdleScreen,

@@ -258,6 +258,13 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
     const mediaBlob = options.mediaBlob || null;
     const modeName = options.modeName || resourceType;
     const meta = getCaptureUploadMeta(options);
+    const cloudinaryTransformation = __appRuntimeContext.getSelectedFilterCloudinaryTransformation();
+    const effectValue = __appRuntimeContext.DOM.effectSelect?.value || undefined;
+    const updateTrace = (updates) => {
+      if (options.traceToken === undefined || options.traceToken === __appRuntimeContext.activeFinalUploadToken) {
+        __appRuntimeContext.updateOutputSurfaceTrace(updates);
+      }
+    };
     const result = {
       publicUrl: "",
       pendingShareUrl: __appRuntimeContext.cloudinaryConfigured()
@@ -265,12 +272,13 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
         : "",
       queued: false,
       galleryQueued: false,
+      galleryReady: false,
       captureId: meta.captureId,
       slug: meta.slug,
       folder: meta.folder,
       resourceType,
     };
-    __appRuntimeContext.updateOutputSurfaceTrace({
+    updateTrace({
       captureId: meta.captureId,
       localFinalUrl: previewUrl,
       surfaces: {
@@ -280,7 +288,8 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
 
     if (__appRuntimeContext.isBoothTestMode()) {
       result.publicUrl = __appRuntimeContext.BOOTH_TEST_SHARE_URL;
-      __appRuntimeContext.updateOutputSurfaceTrace({
+      result.galleryReady = true;
+      updateTrace({
         remoteFinalUrl: result.publicUrl,
       });
       __appRuntimeContext.showToast("Booth test upload ready");
@@ -345,7 +354,7 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
               folder: meta.folder,
               tags: meta.slug,
               force: true,
-              transformation: __appRuntimeContext.DOM.effectSelect && __appRuntimeContext.DOM.effectSelect.value !== "" ? __appRuntimeContext.DOM.effectSelect.value : undefined,
+              transformation: effectValue,
             },
             "image"
           );
@@ -353,7 +362,7 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
     if (resourceType === "image") {
       publicUrl = __appRuntimeContext.buildCloudinaryImageTransformationUrl(
         publicUrl,
-        __appRuntimeContext.getSelectedFilterCloudinaryTransformation()
+        cloudinaryTransformation
       );
     }
 
@@ -373,7 +382,7 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
     }
 
     result.publicUrl = publicUrl;
-    __appRuntimeContext.updateOutputSurfaceTrace({
+    updateTrace({
       remoteFinalUrl: publicUrl,
     });
     removePendingUpload(meta.captureId);
@@ -385,7 +394,9 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
       galleryUrl: meta.galleryUrl,
       eventId: meta.eventId,
       paidPrintEnabled: meta.paidPrintEnabled,
+      traceToken: options.traceToken,
     });
+    result.galleryReady = galleryOk;
     if (!galleryOk) {
       const queued = queuePendingGalleryRecord({
         captureId: meta.captureId,
@@ -423,11 +434,11 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
     const cleanTag = String(tag || "").trim();
     if (!cleanTag || !/^https?:\/\//i.test(String(url || ""))) return false;
     const resourceType = options.resourceType === "video" ? "video" : "image";
-    __appRuntimeContext.updateOutputSurfaceTrace({
-      surfaces: {
-        galleryRemote: url,
-      },
-    });
+    if (options.traceToken === undefined || options.traceToken === __appRuntimeContext.activeFinalUploadToken) {
+      __appRuntimeContext.updateOutputSurfaceTrace({
+        surfaces: { galleryRemote: url },
+      });
+    }
     const payload = {
       capture_id: options.captureId || createCaptureUploadId(options.modeName),
       url,
@@ -526,6 +537,9 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
   }
 
   function hideFinal(options = {}) {
+    __appRuntimeContext.activeFinalUploadToken++;
+    __appRuntimeContext.invalidateFinalOutput();
+    __appRuntimeContext.DOM.stripProgress?.classList.add("hidden");
     __appRuntimeContext.clearPreviewFreezeFrame();
     __appRuntimeContext.DOM.finalPreview.classList.remove("show");
     if (options.showGoodbye) __appRuntimeContext.showGoodbyeMoment();
@@ -558,7 +572,7 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
       if (__appRuntimeContext.DOM.goodbyeOverlay) __appRuntimeContext.DOM.goodbyeOverlay.classList.remove("show");
       __appRuntimeContext.cycleShowcaseDemoTheme();
       __appRuntimeContext.showWelcome("idle");
-    }, 1400);
+    }, __appRuntimeContext.getGoodbyeDurationMs());
   }
 
   function retakePhoto() {
