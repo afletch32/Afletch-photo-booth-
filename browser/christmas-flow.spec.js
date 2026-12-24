@@ -7,6 +7,17 @@ test.use({
   permissions: ["camera"],
 });
 
+async function expectNoFloatingDots(page) {
+  const screen = page.locator("#welcomeScreen");
+  await expect.poll(() => screen.evaluate(el => ["::before", "::after"].map(pseudo => {
+    const style = getComputedStyle(el, pseudo);
+    return { generated: !["none", "normal"].includes(style.content), animation: style.animationName };
+  }))).toEqual([
+    { generated: false, animation: "none" },
+    { generated: false, animation: "none" },
+  ]);
+}
+
 for (const viewport of [{ width: 1366, height: 1024 }, { width: 1024, height: 1366 }, { width: 390, height: 844 }]) {
   test(`Christmas guest flow at ${viewport.width}x${viewport.height}`, async ({ page }) => {
     test.setTimeout(60_000);
@@ -36,10 +47,12 @@ for (const viewport of [{ width: 1366, height: 1024 }, { width: 1024, height: 13
     await expect.poll(() => page.locator("#welcomeChoiceImg").evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
     await expect(page.locator("#welcomeImg")).toBeVisible();
     await expect(page.locator("#welcomeChoiceImg")).not.toBeVisible();
+    await expectNoFloatingDots(page);
     await page.locator("#startButton").click({ force: true });
     await expect(page.locator("#welcomeChoiceImg")).toBeVisible();
     await expect(page.locator("#welcomeScreen")).not.toHaveClass(/welcome-transitioning/);
     await expect(page.locator("#welcomeImg")).not.toBeVisible();
+    await expectNoFloatingDots(page);
     await expect(page.locator("#welcomeScreen")).not.toHaveClass(/custom-artwork-loading/);
     await page.locator('[data-welcome-mode="still-photo"]').click({ force: true });
     await expect(page.locator("#captureBtn")).toBeVisible();
@@ -127,6 +140,9 @@ test.describe("Christmas strip capture with delayed upload", () => {
       localStorage.setItem("photoboothRemoteSync", "false");
       localStorage.setItem("cloudinaryCloudName", "qa-only");
       localStorage.setItem("cloudinaryUploadPreset", "qa-only");
+      const getUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      const waitForCamera = new Promise(resolve => { window.__releaseCamera = resolve; });
+      navigator.mediaDevices.getUserMedia = async constraints => { await waitForCamera; return getUserMedia(constraints); };
     });
     await page.route(/^https:\/\//, route => route.fulfill({
       contentType: route.request().resourceType() === "stylesheet" ? "text/css" : "application/javascript",
@@ -155,7 +171,11 @@ test.describe("Christmas strip capture with delayed upload", () => {
       return window.startBooth();
     });
     await expect(page.locator("#boothScreen")).toBeVisible();
+    await expect(page.locator("#cameraWorkStatus")).toContainText("Starting camera");
+    await expect(page.locator("#cameraWorkStatus")).toBeVisible();
+    await page.evaluate(() => window.__releaseCamera());
     await page.waitForFunction(() => document.querySelector("#video").videoWidth > 0);
+    await expect(page.locator("#cameraWorkStatus")).toBeHidden();
     await expect(page.locator("#welcomeScreen")).not.toHaveClass(/custom-artwork-loading/);
     await page.locator("#startButton").click({ force: true });
     await expect(page.locator("#welcomeChoiceImg")).toBeVisible();
@@ -190,6 +210,15 @@ test.describe("Christmas strip capture with delayed upload", () => {
       await expect(page.locator("#finalPreview")).toHaveClass(/show/, { timeout: 20000 });
       await expect(page.locator("#qrCodeContainer")).toHaveAttribute("data-ready", "true");
       await expect(page.locator("#qrHint")).toContainText("uploading");
+      await expect(page.locator("#openEventGalleryFromShare")).toHaveText("Open event album");
+      await expect(page.locator("#albumQrToggle")).toBeVisible();
+      const originalQr = await page.locator("#qrCode").evaluate(canvas => canvas.toDataURL());
+      await page.locator("#albumQrToggle").click();
+      await expect(page.locator("#qrCodeContainer h2")).toHaveText("Scan to open the event album");
+      expect(await page.locator("#qrCode").evaluate(canvas => canvas.toDataURL())).not.toBe(originalQr);
+      await page.locator("#albumQrToggle").click();
+      await expect(page.locator("#albumQrToggle")).toHaveText("Scan album QR");
+      expect(await page.locator("#qrCode").evaluate(canvas => canvas.toDataURL())).toBe(originalQr);
       await expect(page.locator("#stripProgress")).not.toBeVisible();
       const dimensions = await page.locator("#finalStrip").evaluate(img => [img.naturalWidth, img.naturalHeight]);
       expect(dimensions[1]).toBeGreaterThan(dimensions[0]);
@@ -235,6 +264,7 @@ test("slow Christmas choice artwork never blocks guests with Loading booth", asy
     await expect(page.locator("#welcomeScreen")).not.toHaveClass(/custom-artwork-loading/);
     await page.locator("#startButton").click({ force: true });
     await expect(page.locator("#welcomeOverlay")).toHaveAttribute("data-step", "mode");
+    await expectNoFloatingDots(page);
     await expect(page.locator("#welcomeScreen")).not.toHaveClass(/welcome-transitioning/);
     await expect(page.locator("#welcomeScreen")).not.toHaveClass(/custom-artwork-loading/);
     await expect(page.locator('[data-welcome-mode="still-photo"]')).toBeVisible();
@@ -243,4 +273,25 @@ test("slow Christmas choice artwork never blocks guests with Loading booth", asy
     await expect(page.locator("#captureBtn")).toBeVisible();
     await expect(page.locator("#boothScreen")).not.toHaveClass(/welcome-active/);
   } finally { release(); }
+});
+
+
+test("decorative floating dots are absent on a non-Christmas theme as well", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 1024 });
+  await page.addInitScript(() => {
+    localStorage.setItem("photoboothRemoteSync", "false");
+    localStorage.setItem("photoboothLastThemeKey", "general:backToSchool");
+  });
+  await page.route("**/api/**", route => route.request().method() === "GET" ? route.continue() : route.fulfill({ json: { ok: true } }));
+  await page.route("https://fonts.googleapis.com/**", route => route.fulfill({ contentType: "text/css", body: "" }));
+  await page.goto("/?testMode=booth&qaState=welcome", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__photoboothTest);
+  await expect.poll(() => page.evaluate(() => window.__photoboothTest.getSelectedThemeKey())).toBe("general:backToSchool");
+  await expect(page.locator("#startButton")).toBeVisible();
+  await expect(page.locator("#welcomeScreen")).not.toHaveClass(/custom-artwork-loading/);
+  await expectNoFloatingDots(page);
+  await page.locator("#startButton").click({ force: true });
+  await expect(page.locator("#welcomeOverlay")).toHaveAttribute("data-step", "mode");
+  await expect(page.locator("#welcomeScreen")).not.toHaveClass(/custom-artwork-loading/);
+  await expectNoFloatingDots(page);
 });

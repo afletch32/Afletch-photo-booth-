@@ -643,6 +643,20 @@ export function createFinalOutputModule(__appRuntimeContext) {
       __appRuntimeContext.DOM.finalLive.load();
       __appRuntimeContext.DOM.finalLive.classList.add("hidden");
     }
+    const albumUrl = __appRuntimeContext.getEventGalleryUrl?.() || "";
+    const albumButton = typeof document !== "undefined" ? document.getElementById("albumQrToggle") : null;
+    const galleryButton = typeof document !== "undefined" ? document.getElementById("openEventGalleryFromShare") : null;
+    if (galleryButton) {
+      galleryButton.disabled = !albumUrl && !__appRuntimeContext.isBoothTestMode();
+      galleryButton.textContent = galleryButton.disabled ? "Event album unavailable" : "Open event album";
+    }
+    if (albumButton) {
+      albumButton.classList.add("hidden");
+      albumButton.disabled = false;
+      albumButton.textContent = "Scan album QR";
+      albumButton.setAttribute("aria-pressed", "false");
+      albumButton.onclick = null;
+    }
     let finalPreviewShown = false;
     const revealFinalPreview = () => {
       if (finalPreviewShown || !isCurrent()) return;
@@ -709,6 +723,33 @@ export function createFinalOutputModule(__appRuntimeContext) {
                 : "block";
           }
           if (qrRendered) {
+            if (albumButton && albumUrl && albumUrl !== providedShareUrl) {
+              const heading = qrContainer?.querySelector("h2");
+              const copy = typeof document !== "undefined" ? document.getElementById("qrSaveCopy") : null;
+              const originalHeading = heading?.textContent || "Scan to save your photos";
+              const originalCopy = copy?.textContent || "Scan to save your photos.";
+              let showingAlbum = false;
+              albumButton.classList.remove("hidden");
+              albumButton.onclick = async () => {
+                if (!isCurrent() || albumButton.disabled) return;
+                const nextAlbum = !showingAlbum;
+                albumButton.disabled = true;
+                albumButton.textContent = "Preparing QR…";
+                const rendered = await renderQrCode(qrCanvas, nextAlbum ? albumUrl : providedShareUrl, isCurrent);
+                if (!isCurrent()) return;
+                if (rendered) {
+                  showingAlbum = nextAlbum;
+                  if (heading) heading.textContent = showingAlbum ? "Scan to open the event album" : originalHeading;
+                  if (copy) copy.textContent = showingAlbum ? "Browse all photos from this event." : originalCopy;
+                } else {
+                  await renderQrCode(qrCanvas, showingAlbum ? albumUrl : providedShareUrl, isCurrent);
+                  if (!isCurrent()) return;
+                }
+                albumButton.setAttribute("aria-pressed", String(showingAlbum));
+                albumButton.textContent = showingAlbum ? "Back to photo QR" : "Scan album QR";
+                albumButton.disabled = false;
+              };
+            }
             if (options.uploadState) syncFinalUploadHint(options.uploadState);
             revealFinalSaveStage();
             __appRuntimeContext.playThemeSoundEffect("shareReady", { afterCurrent: true });

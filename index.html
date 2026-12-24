@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="styles/app-setup.css">
   <link rel="stylesheet" href="styles/app-booth.css">
   <link rel="stylesheet" href="styles/app-guest.css">
-  <link rel="stylesheet" href="final-preview-sizing-fix.css?v=20261223-christmas-frame">
+  <link rel="stylesheet" href="final-preview-sizing-fix.css?v=20261223-booth-status">
 </head>
 
 <body>
@@ -765,6 +765,7 @@
       <span class="overlay-picker-label">Choose a frame</span>
       <span class="overlay-picker-chevron" aria-hidden="true">›</span>
     </button>
+    <div id="cameraWorkStatus" class="hidden" role="status" aria-live="polite"></div>
     <div id="stripProgress" class="hidden" role="status" aria-live="polite"></div>
     <div id="countdownOverlay"></div>
     <div id="flashOverlay"></div>
@@ -789,7 +790,10 @@
             </div>
             <canvas id="qrCode"></canvas>
             <div id="qrHint" style="display:none; font-size:0.9em; color:#ccc; margin-top:8px;"></div>
-            <button type="button" id="openEventGalleryFromShare" class="button-ghost" onclick="openEventGalleryLink()">View full event gallery</button>
+            <div class="event-album-actions" id="eventAlbumActions">
+              <button type="button" id="openEventGalleryFromShare" class="button-ghost" onclick="openEventGalleryLink()">Open event album</button>
+              <button type="button" id="albumQrToggle" class="button-ghost hidden" aria-pressed="false">Scan album QR</button>
+            </div>
             <!-- Guest mode must not expose local device download actions. -->
           </div>
           <div class="final-review-actions">

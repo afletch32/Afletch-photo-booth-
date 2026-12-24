@@ -62,7 +62,7 @@ export async function onRequest(context) {
   const safeUrl = escapeHtml(url);
   const galleryUrl = String(item && item.gallery_url || "").trim();
   const galleryLink = /^https:\/\//i.test(galleryUrl)
-    ? `<a href="${escapeHtml(galleryUrl)}">View the full event gallery</a>`
+    ? `<a href="${escapeHtml(galleryUrl)}">Open event album</a>`
     : "";
   const media = item.resource_type === "video"
     ? `<video controls playsinline src="${safeUrl}"></video>`

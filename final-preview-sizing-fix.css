@@ -556,7 +556,7 @@
     margin-top: 0 !important;
   }
 
-  #openEventGalleryFromShare { grid-row: 5; }
+  #eventAlbumActions { grid-row: 5; }
 }
 
 /* Keep a real photo row and a bounded share row on short phones. The QR
@@ -618,7 +618,7 @@
     line-height: 1.2;
   }
 
-  #openEventGalleryFromShare,
+  #eventAlbumActions button,
   .final-review-actions button {
     min-height: 44px;
     padding: 8px;

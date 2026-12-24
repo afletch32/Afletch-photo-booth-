@@ -1,15 +1,24 @@
 export function createCaptureFlowModule(__appRuntimeContext) {
+  function setCaptureWorkStatus(message = "") {
+    const progress = __appRuntimeContext.DOM.stripProgress;
+    if (!progress) return;
+    progress.textContent = message;
+    progress.classList.toggle("hidden", !message);
+  }
+
   async function capturePhotoFlow() {
     __appRuntimeContext.lastCaptureFlow = capturePhotoFlow; // Store this function for retake
     __appRuntimeContext.setMobileSettingsOpen(false);
     __appRuntimeContext.setBoothControlsVisible(false);
     const livePhotoEnabled = __appRuntimeContext.mode === "live-photo" && __appRuntimeContext.getLivePhotoEnabled();
-    const photo = await countdownAndSnap({
-      live: livePhotoEnabled,
-      instant: __appRuntimeContext.getInstantCaptureEnabled(),
-    });
     let finalPreviewStarted = false;
     try {
+      setCaptureWorkStatus("Get ready for your photo");
+      const photo = await countdownAndSnap({
+        live: livePhotoEnabled,
+        instant: __appRuntimeContext.getInstantCaptureEnabled(),
+      });
+      setCaptureWorkStatus("Preparing your photo…");
       const finalized = await __appRuntimeContext.finalizeToPrint(photo, __appRuntimeContext.selectedOverlay);
       if (!finalized?.previewUrl || !finalized.blob) {
         __appRuntimeContext.showToast("Could not finish that photo. Please try again.");
@@ -57,8 +66,17 @@ export function createCaptureFlowModule(__appRuntimeContext) {
           __appRuntimeContext.DOM.qrHint.style.display = "block";
         }
       });
+    } catch (error) {
+      console.error("Photo capture failed", error);
+      __appRuntimeContext.showToast("Could not finish that photo. Please try again.");
     } finally {
-      if (!finalPreviewStarted) __appRuntimeContext.leaveFinalizingState();
+      setCaptureWorkStatus();
+      if (!finalPreviewStarted) {
+        __appRuntimeContext.leaveFinalizingState();
+        __appRuntimeContext.clearPreviewFreezeFrame();
+        __appRuntimeContext.DOM.boothScreen?.classList.remove("countdown-mode");
+        __appRuntimeContext.setBoothControlsVisible(true);
+      }
     }
   }
 
@@ -86,6 +104,7 @@ export function createCaptureFlowModule(__appRuntimeContext) {
       setLiveClip(clip);
       const posterCanvas = drawToCanvasFromVideo();
       const posterUrl = posterCanvas.toDataURL("image/jpeg", 0.9);
+      setCaptureWorkStatus("Uploading your recording…");
       const uploadResult = await __appRuntimeContext.uploadCaptureOnce({
         previewUrl: posterUrl,
         mediaBlob: clip,
@@ -100,6 +119,7 @@ export function createCaptureFlowModule(__appRuntimeContext) {
       });
       __appRuntimeContext.recordAnalytics("message", "video");
     } finally {
+      setCaptureWorkStatus();
       if (__appRuntimeContext.DOM.captureBtn) {
         __appRuntimeContext.DOM.captureBtn.textContent = "Record Message";
         __appRuntimeContext.DOM.captureBtn.classList.remove("recording-stop");
@@ -114,6 +134,7 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     playThemeCue("tap", "tap");
     if (__appRuntimeContext.DOM.boothScreen && __appRuntimeContext.DOM.boothScreen.classList.contains("welcome-active"))
       return;
+    if (__appRuntimeContext.isStartingCamera) return;
     if (__appRuntimeContext.isBoothTestMode() && __appRuntimeContext.mode !== "message") {
       __appRuntimeContext.showFinal(__appRuntimeContext.buildBoothTestFinalImage(), {
         shareUrl: __appRuntimeContext.BOOTH_TEST_SHARE_URL,
@@ -1243,12 +1264,10 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     __appRuntimeContext.setBoothControlsVisible(false);
     if (lastShotImg) lastShotImg.style.display = "none";
     try {
+      setCaptureWorkStatus("Preparing your photo strip…");
       ({ state: previewState, prevAspect } = await __appRuntimeContext.prepareStripCapture(template));
       for (let i = 0; i < 3; i++) {
-        if (christmas && progress) {
-          progress.textContent = `Photo ${i + 1} of 3`;
-          progress.classList.remove("hidden");
-        }
+        setCaptureWorkStatus(`Photo ${i + 1} of 3`);
         if (lastShotImg) lastShotImg.style.display = "none";
         const snap = await countdownAndSnap();
         const frozenSnap = cloneCanvasForStrip(snap) || snap;
@@ -1272,7 +1291,7 @@ export function createCaptureFlowModule(__appRuntimeContext) {
           if (remaining > 0) await delay(remaining);
         }
       }
-      if (christmas && progress) progress.textContent = "Making your photo strip…";
+      setCaptureWorkStatus("Making your photo strip…");
       const stripUrl = await __appRuntimeContext.composeStrip(template, shots);
       if (!stripUrl) throw new Error("Empty photo strip");
       if (progress) progress.classList.add("hidden");
@@ -1281,6 +1300,7 @@ export function createCaptureFlowModule(__appRuntimeContext) {
       if (christmas) {
         showChristmasStripWhileUploading(stripUrl);
       } else {
+        setCaptureWorkStatus("Uploading your photo strip…");
         const uploadResult = await __appRuntimeContext.uploadCaptureOnce({
           previewUrl: stripUrl,
           resourceType: "image",
@@ -1301,7 +1321,7 @@ export function createCaptureFlowModule(__appRuntimeContext) {
       if (__appRuntimeContext.DOM.boothScreen) __appRuntimeContext.DOM.boothScreen.classList.remove("countdown-mode");
       __appRuntimeContext.setBoothControlsVisible(true);
     } finally {
-      if (progress) progress.classList.add("hidden");
+      setCaptureWorkStatus();
       if (!previewRestored) __appRuntimeContext.restorePreviewState(previewState);
       if (previewState) setCaptureAspect(prevAspect);
       stripCaptureBusy = false;
@@ -1587,6 +1607,8 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     await delay(50);
     if (!live) setRecordingHighlight(false);
     const livePromise = live ? captureLiveClip(__appRuntimeContext.LIVE_PHOTO_DURATION_MS) : null;
+    const captureProgress = __appRuntimeContext.DOM.stripProgress;
+    if (captureProgress?.textContent === "Get ready for your photo") setCaptureWorkStatus("Capturing your photo…");
     const shot = await __appRuntimeContext.getCurrentProcessedFrameCanvas();
     if (torchUsed) await setTorch(false);
     freezeCapturePreview(shot);

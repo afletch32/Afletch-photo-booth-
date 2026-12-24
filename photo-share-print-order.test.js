@@ -170,7 +170,9 @@ test("an early capture QR gives an honest pending page and becomes downloadable 
   assert.match(pendingHtml, /Your photo is being prepared/);
   assert.match(pendingHtml, /Check again/);
   assert.doesNotMatch(pendingHtml, /Download photo/);
-  await kv.put("share:strip-test", JSON.stringify({ secure_url: "https://images.example/strip.png", resource_type: "image" }));
+  await kv.put("share:strip-test", JSON.stringify({ secure_url: "https://images.example/strip.png", resource_type: "image", gallery_url: "https://booth.example/gallery?tag=event-test" }));
   const ready = await handler(context);
-  assert.match(await ready.text(), /Download photo/);
+  const readyHtml = await ready.text();
+  assert.match(readyHtml, /Download photo/);
+  assert.match(readyHtml, /href="https:\/\/booth\.example\/gallery\?tag=event-test">Open event album/);
 });

@@ -1239,6 +1239,13 @@ export function createImagingModule(__appRuntimeContext) {
     return true;
   }
 
+  function setCameraWorkStatus(message = "") {
+    const status = document.getElementById("cameraWorkStatus");
+    if (!status) return;
+    status.textContent = message;
+    status.classList.toggle("hidden", !message);
+  }
+
   async function startCamera(autoStartBooth = false, { themeReady = false } = {}) {
     if (__appRuntimeContext.isStartingCamera) return;
     __appRuntimeContext.isStartingCamera = true;
@@ -1248,6 +1255,7 @@ export function createImagingModule(__appRuntimeContext) {
       if (!themeReady) __appRuntimeContext.loadTheme(__appRuntimeContext.getSelectedThemeKey());
 
       if (__appRuntimeContext.isBoothTestMode()) {
+        setCameraWorkStatus();
         setBoothTestCameraStream();
         __appRuntimeContext.showToast("Booth test camera enabled");
         if (autoStartBooth) startBoothFlow();
@@ -1282,6 +1290,7 @@ export function createImagingModule(__appRuntimeContext) {
 
       if (__appRuntimeContext.stream) {
         // Camera already available; only proceed to booth if requested
+        setCameraWorkStatus();
         startLiveImagingPipeline();
         updateCameraDeviceStatus(__appRuntimeContext.stream);
         if (autoStartBooth) startBoothFlow();
@@ -1314,6 +1323,7 @@ export function createImagingModule(__appRuntimeContext) {
         return;
       }
 
+      setCameraWorkStatus("Starting camera… Allow camera access if asked.");
       navigator.mediaDevices
         .getUserMedia({ video: true, audio: false })
         .then((s) => {
@@ -1329,10 +1339,25 @@ export function createImagingModule(__appRuntimeContext) {
           }
           startLiveImagingPipeline();
           __appRuntimeContext.syncOverlayPreviewSurface({ mode: "live" });
+          const video = __appRuntimeContext.DOM.video;
+          if (video && video.readyState < 2) {
+            setCameraWorkStatus("Starting live preview…");
+            const ready = () => {
+              if (__appRuntimeContext.stream === s) setCameraWorkStatus();
+            };
+            video.addEventListener("loadeddata", ready, { once: true });
+            setTimeout(() => {
+              if (__appRuntimeContext.stream === s && video.readyState < 2)
+                setCameraWorkStatus("Camera connected but no preview yet. Ask the attendant to check it.");
+            }, 12000);
+          } else {
+            setCameraWorkStatus();
+          }
           __appRuntimeContext.showToast("Camera permission granted");
           if (autoStartBooth) startBoothFlow();
         })
         .catch((err) => {
+          setCameraWorkStatus("Camera could not start. Ask the attendant to check camera access.");
           console.error("Camera Error:", err);
           alert(
             "Could not access the camera. Please ensure it is not in use by another application and that you have granted permission.\n\nError: " +
@@ -1343,6 +1368,7 @@ export function createImagingModule(__appRuntimeContext) {
           __appRuntimeContext.isStartingCamera = false;
         });
     } catch (e) {
+      setCameraWorkStatus("Camera could not start. Ask the attendant to check camera access.");
       __appRuntimeContext.isStartingCamera = false;
     }
   }
