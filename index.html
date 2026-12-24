@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="styles/app-setup.css">
   <link rel="stylesheet" href="styles/app-booth.css">
   <link rel="stylesheet" href="styles/app-guest.css">
-  <link rel="stylesheet" href="final-preview-sizing-fix.css?v=20261215-tablet-viewer">
+  <link rel="stylesheet" href="final-preview-sizing-fix.css?v=20261223-booth-status">
 </head>
 
 <body>
@@ -699,6 +699,10 @@
         </div>
       </div>
       <div id="videoWrap" class="view-landscape">
+        <div id="framePreviewStage">
+          <button id="framePreviousBtn" class="frame-cycle-arrow hidden" type="button" aria-label="Previous frame">
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
         <div id="videoContainer">
           <div id="overlayBackground" aria-hidden="true">
             <video id="photoBackgroundVideo" class="hidden" autoplay muted loop playsinline></video>
@@ -712,6 +716,14 @@
             <span class="rec-dot"></span>
             <span id="recordingTimer">REC 00:00</span>
           </div>
+        </div>
+          <button id="frameNextBtn" class="frame-cycle-arrow hidden" type="button" aria-label="Next frame">
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div id="stripDesignPreview" class="hidden" aria-live="polite">
+          <img alt="Selected print strip design" id="stripDesignImage">
+          <span id="stripDesignName"></span>
         </div>
         <div id="captureStatusBar" aria-live="polite">
           <span id="livePhotoStatus" class="capture-status-pill hidden">Live Photo</span>
@@ -753,6 +765,8 @@
       <span class="overlay-picker-label">Choose a frame</span>
       <span class="overlay-picker-chevron" aria-hidden="true">›</span>
     </button>
+    <div id="cameraWorkStatus" class="hidden" role="status" aria-live="polite"></div>
+    <div id="stripProgress" class="hidden" role="status" aria-live="polite"></div>
     <div id="countdownOverlay"></div>
     <div id="flashOverlay"></div>
     <div id="goodbyeOverlay" aria-live="polite">
@@ -776,7 +790,10 @@
             </div>
             <canvas id="qrCode"></canvas>
             <div id="qrHint" style="display:none; font-size:0.9em; color:#ccc; margin-top:8px;"></div>
-            <button type="button" id="openEventGalleryFromShare" class="button-ghost" onclick="openEventGalleryLink()">View full event gallery</button>
+            <div class="event-album-actions" id="eventAlbumActions">
+              <button type="button" id="openEventGalleryFromShare" class="button-ghost" onclick="openEventGalleryLink()">Open event album</button>
+              <button type="button" id="albumQrToggle" class="button-ghost hidden" aria-pressed="false">Scan album QR</button>
+            </div>
             <!-- Guest mode must not expose local device download actions. -->
           </div>
           <div class="final-review-actions">
@@ -822,7 +839,8 @@
       </div>
     </div>
     <div id="welcomeScreen">
-      <img id="welcomeImg" alt="" />
+      <img id="welcomeImg" class="hidden" alt="" />
+      <img id="welcomeChoiceImg" class="hidden" alt="" />
       <video id="welcomeVideo" class="hidden" autoplay muted loop playsinline aria-hidden="true"></video>
       <div id="welcomeOverlay">
         <div id="welcomeEyebrow" class="welcome-eyebrow">Choose your demo</div>

@@ -556,7 +556,7 @@
     margin-top: 0 !important;
   }
 
-  #openEventGalleryFromShare { grid-row: 5; }
+  #eventAlbumActions { grid-row: 5; }
 }
 
 /* Keep a real photo row and a bounded share row on short phones. The QR
@@ -618,7 +618,7 @@
     line-height: 1.2;
   }
 
-  #openEventGalleryFromShare,
+  #eventAlbumActions button,
   .final-review-actions button {
     min-height: 44px;
     padding: 8px;
@@ -685,5 +685,181 @@
       1400px,
       calc(100vw - var(--final-action-column-width) - var(--final-preview-gap) - 112px)
     );
+  }
+}
+
+/* Christmas guest framing: fill the available area without changing the
+   actual photo/print aspect, and give the frame arrows their own gutters. */
+#framePreviewStage { display: contents; }
+.frame-cycle-arrow { display: none; }
+#stripDesignPreview.hidden { display: none; }
+
+#boothScreen.christmas-frame-layout {
+  --booth-ready-top-space: clamp(56px, 7dvh, 80px);
+  --booth-ready-bottom-space: max(8px, env(safe-area-inset-bottom, 0px));
+  --booth-action-height: clamp(64px, 8dvh, 88px);
+  --booth-preview-max-height: calc(100dvh - var(--booth-ready-top-space) - var(--booth-ready-bottom-space) - var(--booth-action-height) - 28px);
+  --frame-arrow-size: clamp(44px, 4.6vw, 64px);
+  --frame-arrow-gap: clamp(5px, .8vw, 12px);
+}
+#boothScreen.christmas-frame-layout #framePreviewStage {
+  --frame-arrow-reserve: 0px;
+  --frame-view-aspect: 1.5;
+  --frame-inner-width: calc(var(--booth-preview-max-width) - var(--frame-arrow-reserve) - 12px);
+  --frame-inner-height: calc(var(--booth-preview-max-height) - 12px);
+  display: flex;
+  flex: 0 1 auto;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--frame-arrow-gap);
+  width: fit-content;
+  max-width: 100%;
+}
+#boothScreen.christmas-frame-layout #framePreviewStage.has-frame-arrows {
+  --frame-arrow-reserve: calc(2 * (var(--frame-arrow-size) + var(--frame-arrow-gap)));
+}
+#boothScreen.christmas-frame-layout #videoWrap.view-portrait #framePreviewStage {
+  --frame-view-aspect: .6666667;
+}
+#boothScreen.christmas-strip-crop #videoWrap #framePreviewStage {
+  --frame-view-aspect: var(--strip-slot-aspect, 1.5);
+  --frame-inner-height: calc(var(--booth-preview-max-height) - 84px);
+}
+#boothScreen.christmas-frame-layout.booth-ready #videoWrap #framePreviewStage #videoContainer {
+  box-sizing: content-box;
+  width: auto !important;
+  height: min(var(--frame-inner-height), calc(var(--frame-inner-width) / var(--frame-view-aspect))) !important;
+  max-width: var(--frame-inner-width) !important;
+  max-height: var(--frame-inner-height) !important;
+  aspect-ratio: var(--frame-view-aspect) !important;
+  flex: 0 0 auto;
+  border-width: 5px;
+  border-radius: 14px;
+}
+/* The blank paper surrounding an actual overlay is white on the print. */
+#boothScreen.christmas-frame-layout #videoContainer:has(#photoSlotLayer[data-overlay-src]:not([data-overlay-src=""])) {
+  background: #fff;
+}
+#boothScreen.christmas-frame-layout #framePreviewStage.has-frame-arrows .frame-cycle-arrow {
+  display: grid !important;
+  place-items: center;
+  flex: 0 0 var(--frame-arrow-size);
+  width: var(--frame-arrow-size);
+  height: var(--frame-arrow-size);
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 3px solid #fff4d9;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(145deg, var(--accent, #e53935), var(--accent2, #1b7741));
+  box-shadow: 0 5px 15px #173b2b50, 0 0 0 2px #b42825;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#boothScreen.christmas-frame-layout #framePreviewStage.has-frame-arrows .frame-cycle-arrow.hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+#boothScreen.christmas-frame-layout .frame-cycle-arrow:focus-visible {
+  outline: 3px solid #163b2b;
+  outline-offset: 4px;
+}
+#boothScreen.christmas-frame-layout .frame-cycle-arrow:active {
+  transform: scale(.95);
+}
+#boothScreen.christmas-frame-layout #stripDesignPreview:not(.hidden) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 48px;
+  flex: 0 0 48px;
+  padding: 3px 12px;
+  border-radius: 14px;
+  border: 1px solid #fff;
+  color: #173b2b;
+  background: rgba(255,255,255,.88);
+  font-weight: 800;
+}
+#stripDesignPreview img {
+  display: block;
+  height: 42px;
+  width: auto;
+  max-width: 86px;
+  object-fit: contain;
+  background: white;
+}
+
+/* A portrait strip must fit the actual viewport, not size the grid by its
+   intrinsic image height. Keep all print edges, QR and review buttons visible. */
+#boothScreen.christmas-kids-flow #finalPreviewContent {
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+#boothScreen.christmas-kids-flow #finalStrip,
+#boothScreen.christmas-kids-flow #finalLive {
+  min-height: 0;
+  min-width: 0;
+  max-height: 100% !important;
+  max-width: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+#boothScreen.christmas-kids-flow #finalPreviewActions {
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  padding: clamp(8px, 1vw, 14px);
+}
+#boothScreen.christmas-kids-flow #qrCodeContainer {
+  min-height: 0;
+  max-height: 100%;
+  height: 100%;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  align-content: stretch;
+  gap: clamp(6px, 1vh, 12px);
+  overflow: hidden;
+}
+#boothScreen.christmas-kids-flow #qrCode {
+  width: min(100%, 320px, 32dvh) !important;
+  min-width: 0;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain;
+}
+@media (orientation: landscape) {
+  #boothScreen.christmas-kids-flow #finalPreviewContent {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(220px, clamp(260px, 29vw, 390px));
+  }
+  #boothScreen.christmas-kids-flow #finalStrip,
+  #boothScreen.christmas-kids-flow #finalLive,
+  #boothScreen.christmas-kids-flow #finalPreviewActions { grid-row: 1; }
+  #boothScreen.christmas-kids-flow #finalPreviewActions { grid-column: 2; }
+}
+@media (orientation: portrait) {
+  #boothScreen.christmas-kids-flow #finalPreviewContent {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #boothScreen.christmas-kids-flow #finalStrip,
+  #boothScreen.christmas-kids-flow #finalLive { grid-column: 1; grid-row: 1; }
+  #boothScreen.christmas-kids-flow #finalPreviewActions { grid-column: 1; grid-row: 2; }
+  #boothScreen.christmas-kids-flow #qrCode {
+    width: min(100%, 260px, 23dvh) !important;
+  }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #boothScreen.christmas-kids-flow #finalPreviewContent {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 2.35fr);
   }
 }

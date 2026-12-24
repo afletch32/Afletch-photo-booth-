@@ -1756,3 +1756,47 @@
       }
 
     }
+
+/* Christmas for Kids: put the scan action first and maximize the still QR. */
+#boothScreen.christmas-kids-flow #qrCodeContainer {
+  width: 100%;
+  padding: 12px;
+  gap: 10px;
+  align-content: space-between;
+}
+#boothScreen.christmas-kids-flow #qrCodeContainer h2 {
+  color: #173b2b;
+  font-size: clamp(1.35rem, 2.15vw, 2rem);
+  line-height: 1.05;
+}
+#boothScreen.christmas-kids-flow.has-theme-share-screen.share-mode #qrCodeContainer h2 {
+  color: #fff;
+}
+#boothScreen.christmas-kids-flow #qrCode {
+  width: min(100%, 320px);
+  max-width: 320px;
+  padding: 4px;
+  border-radius: 12px;
+  animation: none;
+  transform: none;
+}
+#boothScreen.christmas-kids-flow #finalPreviewActions {
+  padding: 12px;
+}
+#boothScreen.christmas-kids-flow #qrCodeContainer[data-ready="false"] #qrCode {
+  visibility: hidden;
+}
+@media (min-width: 901px) {
+  #boothScreen.christmas-kids-flow #finalPreviewContent {
+    grid-template-columns: minmax(0,1fr) minmax(320px,clamp(340px,29vw,390px));
+  }
+  #boothScreen.christmas-kids-flow #finalPreviewActions {
+    width: 100%;
+    max-width: 390px;
+  }
+}
+@media (max-width: 900px) {
+  #boothScreen.christmas-kids-flow #qrCode {
+    width: min(100%, 26svh, 280px);
+  }
+}

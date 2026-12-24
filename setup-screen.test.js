@@ -1483,14 +1483,15 @@ test("guest booths use the filter preset selected by the admin", () => {
   );
 });
 
-test("booth overlay chooser uses a single full-screen panel trigger", () => {
+test("booth overlay chooser keeps the full-screen panel outside the Christmas flow", () => {
   const html = readProjectFile("index.html");
   const app = readProjectFile("scripts/app.js");
   assert.ok(html.includes('id="overlayPickerButton"'));
   assert.ok(html.includes('id="mobileSettingsSheet"'));
   assert.ok(html.includes("Choose a frame"));
   assert.ok(!html.includes("frameCarouselName"));
-  assert.ok(!html.includes("framePrevBtn") && !html.includes("frameNextBtn"));
+  assert.ok(html.includes('id="framePreviousBtn"') && html.includes('id="frameNextBtn"'));
+  assert.ok(app.includes("syncChristmasFrameArrows(show)"));
   assert.ok(app.includes("function syncOverlayPickerUi()"));
   assert.ok(!app.includes("function moveBoothFrame(direction)"));
   assert.ok(!app.includes("const first = getFirstPhotoOverlayForOrientation(next);"));
@@ -1558,7 +1559,7 @@ test("final share QR is only marked ready after rendering succeeds", () => {
   );
 
   assert.ok(
-    appScript.includes("async function renderQrCode(canvas, text)") &&
+    appScript.includes("async function renderQrCode(canvas, text, isCurrent)") &&
       appScript.includes("loadQrCodeLibrary") &&
       libraryLoader.includes(
         '"/scripts/vendor/qrcode.js"'
@@ -1611,7 +1612,7 @@ test("share-ready QR remains large and print ordering is handled from the guest 
   assert.ok(!qrMarkup.includes('id="finalPrintActions"'));
   assert.ok(!qrMarkup.includes('id="requestPrintBtn"'));
   assert.ok(html.includes("width: min(100%, 340px);"));
-  assert.ok(appScript.includes("renderQrCodeAtWidth(canvas, text, 360)"));
+  assert.ok(appScript.includes("renderQrCodeAtWidth(canvas, text, 360, isCurrent)"));
   assert.ok(appScript.includes("new QRCode(stage, {"));
   assert.ok(!appScript.includes("enqueueFinalPrintIfNeeded"));
   assert.ok(!html.includes("Love your photos?"));

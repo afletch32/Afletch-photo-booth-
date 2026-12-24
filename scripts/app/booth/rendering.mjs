@@ -937,6 +937,7 @@ export function createRenderingModule(__appRuntimeContext) {
     __appRuntimeContext.cacheActiveThemeOrientation(theme);
     __appRuntimeContext.logEffectiveAssetState(theme, "loadTheme");
     syncAdminUiWithTheme(themeKey, theme);
+    __appRuntimeContext.preloadWelcomeArtwork();
     __appRuntimeContext.renderAssetLibrary();
     __appRuntimeContext.updateLaunchSummary();
     __appRuntimeContext.syncSessionFontSearch();
@@ -1800,7 +1801,8 @@ export function createRenderingModule(__appRuntimeContext) {
       !__appRuntimeContext.DOM.boothScreen.classList.contains("finalizing-mode") &&
       __appRuntimeContext.getSelectedCaptureMode() === "photo"
     );
-    __appRuntimeContext.DOM.overlayPickerButton.classList.toggle("hidden", !show);
+    const useChristmasArrows = __appRuntimeContext.syncChristmasFrameArrows(show);
+    __appRuntimeContext.DOM.overlayPickerButton.classList.toggle("hidden", !show || useChristmasArrows);
   }
 
   function getSelectedFilterDef() {

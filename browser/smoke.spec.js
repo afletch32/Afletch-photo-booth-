@@ -2397,7 +2397,9 @@ test("frame picker hides during finalizing on desktop and mobile", async ({
       page.locator("#mobileSettingsSheet .options-section-title").filter({ hasText: "Photo Frames" })
     ).toHaveCount(1);
     await expect(page.locator("#mobileSettingsSheet .filter-choice")).toHaveCount(0);
-    await expect(page.locator("#frameCarouselName, #filterCarouselName, #framePrevBtn, #frameNextBtn, #filterPrevBtn, #filterNextBtn")).toHaveCount(0);
+    await expect(page.locator("#frameCarouselName, #filterCarouselName, #framePrevBtn, #filterPrevBtn, #filterNextBtn")).toHaveCount(0);
+    await expect(page.locator("#framePreviousBtn")).toBeHidden();
+    await expect(page.locator("#frameNextBtn")).toBeHidden();
     await page.locator("#mobileSettingsClose").click();
     await expect(page.locator("#mobileSettingsSheet")).toHaveAttribute("aria-hidden", "true");
     await page.evaluate(() => {

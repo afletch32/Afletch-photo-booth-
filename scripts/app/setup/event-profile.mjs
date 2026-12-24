@@ -125,6 +125,90 @@ export function createEventProfileModule(__appRuntimeContext) {
     }
   }
 
+  let stripPreviewRequest = 0;
+
+  function getChristmasStripChoices() {
+    return __appRuntimeContext.filterAssetsForMode(
+      __appRuntimeContext.getTemplateList(__appRuntimeContext.activeTheme), "strip"
+    ).filter(template => template?.src);
+  }
+
+  function prepareChristmasStripPreview(template) {
+    if (!template?.src || !__appRuntimeContext.isChristmasKidsFlow()) return;
+    const request = ++stripPreviewRequest;
+    __appRuntimeContext.pendingTemplate = template;
+    const { stripDesignImage, stripDesignName } = __appRuntimeContext.DOM;
+    if (stripDesignImage && stripDesignImage.getAttribute("src") !== template.src) {
+      stripDesignImage.src = template.src;
+    }
+    if (stripDesignName) stripDesignName.textContent = "Print design";
+    // Bundled explicit 4×6 layouts have known normalized slot geometry.
+    // Set the correct camera crop immediately, before the artwork image loads.
+    const slots = __appRuntimeContext.hasExplicitPhotoSlots(template)
+      ? __appRuntimeContext.normalizeOverlayPhotoSlots(template) : [];
+    const first = slots.find(slot => slot.sourceIndex === 0) || slots[0];
+    if (first && first.height > 0 && template.orientation) {
+      const printAspect = template.orientation === "landscape" ? 3 / 2 : 2 / 3;
+      __appRuntimeContext.setCaptureAspect(first.width * printAspect / first.height);
+    }
+    void __appRuntimeContext.getStripTemplateMetrics(template).then(metrics => {
+      if (request !== stripPreviewRequest ||
+        __appRuntimeContext.pendingTemplate?.src !== template.src ||
+        __appRuntimeContext.getSelectedCaptureMode() !== "strip" ||
+        !__appRuntimeContext.isChristmasKidsFlow()) return;
+      if (metrics?.aspect) __appRuntimeContext.setCaptureAspect(metrics.aspect);
+    }).catch(() => {});
+  }
+
+  function syncChristmasFrameArrows(showPhoto) {
+    const { boothScreen, framePreviewStage, framePreviousBtn, frameNextBtn, stripDesignPreview, captureBtn } = __appRuntimeContext.DOM;
+    if (!framePreviewStage || !boothScreen) return false;
+    const christmas = __appRuntimeContext.isChristmasKidsFlow();
+    const mode = __appRuntimeContext.getSelectedCaptureMode();
+    const isPhoto = christmas && mode === "photo";
+    const isStrip = christmas && mode === "strip";
+    const choices = isPhoto
+      ? __appRuntimeContext.filterPhotoOverlaysByOrientation(
+          __appRuntimeContext.getOverlayList(__appRuntimeContext.activeTheme),
+          __appRuntimeContext.photoOverlayOrientation
+        ).filter(overlay => overlay?.src)
+      : isStrip ? getChristmasStripChoices() : [];
+    const hasArrows = (isPhoto && choices.length > 0) || (isStrip && choices.length > 1);
+    const show = hasArrows && __appRuntimeContext.canShowFrameSettings() &&
+      !captureBtn?.classList.contains("hidden") && !boothScreen.classList.contains("mobile-settings-open");
+    boothScreen.classList.toggle("christmas-frame-layout", !!(isPhoto || isStrip));
+    framePreviewStage.classList.toggle("has-frame-arrows", hasArrows);
+    for (const button of [framePreviousBtn, frameNextBtn]) {
+      if (!button) continue;
+      button.classList.toggle("hidden", !show);
+      button.disabled = !show;
+    }
+    if (stripDesignPreview) {
+      const showDesign = isStrip && choices.length && boothScreen.classList.contains("booth-ready") &&
+        !boothScreen.classList.contains("welcome-active") && !boothScreen.classList.contains("share-mode");
+      stripDesignPreview.classList.toggle("hidden", !showDesign);
+      if (showDesign && !__appRuntimeContext.DOM.stripDesignImage?.getAttribute("src")) {
+        prepareChristmasStripPreview(__appRuntimeContext.pendingTemplate || choices[0]);
+      }
+    }
+    return !!(isPhoto && hasArrows && showPhoto);
+  }
+
+  function cycleChristmasFrame(direction) {
+    if (!__appRuntimeContext.canShowFrameSettings()) return;
+    if (__appRuntimeContext.getSelectedCaptureMode() === "strip") {
+      const choices = getChristmasStripChoices();
+      if (!choices.length) return;
+      const index = choices.findIndex(item => item.src === __appRuntimeContext.pendingTemplate?.src);
+      const next = (Math.max(0, index) + direction + choices.length) % choices.length;
+      prepareChristmasStripPreview(choices[next]);
+    } else if (!__appRuntimeContext.cyclePhotoOverlay(direction)) {
+      return;
+    }
+    __appRuntimeContext.unlockBoothAudio();
+    __appRuntimeContext.playThemeCue("tap", "tap");
+  }
+
   function setupBoothButtons() {
     const startCameraBtn = document.getElementById("startCameraButton");
     if (startCameraBtn) startCameraBtn.addEventListener("click", __appRuntimeContext.startCamera);
@@ -156,6 +240,9 @@ export function createEventProfileModule(__appRuntimeContext) {
       });
     }
     else console.warn("Start Booth button not found in DOM.");
+
+    __appRuntimeContext.DOM.framePreviousBtn?.addEventListener("click", () => cycleChristmasFrame(-1));
+    __appRuntimeContext.DOM.frameNextBtn?.addEventListener("click", () => cycleChristmasFrame(1));
 
     const adminBtn = document.getElementById("adminBtn");
     if (adminBtn) adminBtn.addEventListener("click", exitKioskFullscreen);
@@ -254,6 +341,8 @@ export function createEventProfileModule(__appRuntimeContext) {
 
   return {
     setupEventProfileControls,
+    prepareChristmasStripPreview,
+    syncChristmasFrameArrows,
     setupBoothButtons,
     setupMobileSettingsControls,
     setupVideoListeners,

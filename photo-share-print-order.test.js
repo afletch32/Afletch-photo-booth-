@@ -160,3 +160,19 @@ test("retrying the same photo print request reuses its queue item", async () => 
   assert.equal(retry.item.id, first.item.id);
   assert.equal(JSON.parse(kv.values.get("print-queue:party-123")).length, 1);
 });
+
+test("an early capture QR gives an honest pending page and becomes downloadable at the same link", async () => {
+  const handler = loadHandler(["functions", "share", "[id].js"]);
+  const kv = createKv();
+  const context = { params: { id: "strip-test" }, env: { THEMES_KV: kv } };
+  const pending = await handler(context);
+  const pendingHtml = await pending.text();
+  assert.match(pendingHtml, /Your photo is being prepared/);
+  assert.match(pendingHtml, /Check again/);
+  assert.doesNotMatch(pendingHtml, /Download photo/);
+  await kv.put("share:strip-test", JSON.stringify({ secure_url: "https://images.example/strip.png", resource_type: "image", gallery_url: "https://booth.example/gallery?tag=event-test" }));
+  const ready = await handler(context);
+  const readyHtml = await ready.text();
+  assert.match(readyHtml, /Download photo/);
+  assert.match(readyHtml, /href="https:\/\/booth\.example\/gallery\?tag=event-test">Open event album/);
+});

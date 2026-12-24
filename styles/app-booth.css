@@ -259,33 +259,11 @@
       background-repeat: no-repeat;
     }
 
-    #welcomeScreen::before,
-    #welcomeScreen::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0.55;
-      background:
-        radial-gradient(circle at 18% 24%, rgba(255, 255, 255, 0.84) 0 3px, transparent 4px),
-        radial-gradient(circle at 72% 16%, rgba(111, 231, 215, 0.42) 0 4px, transparent 5px),
-        radial-gradient(circle at 84% 68%, rgba(255, 206, 103, 0.38) 0 3px, transparent 4px),
-        radial-gradient(circle at 32% 78%, rgba(255, 163, 206, 0.36) 0 4px, transparent 5px);
-      background-size: 220px 220px;
-      animation: boothAmbientFloat 18s ease-in-out infinite alternate;
-    }
-
-    #welcomeScreen::after {
-      opacity: 0.34;
-      background-size: 310px 310px;
-      animation-duration: 24s;
-      animation-direction: alternate-reverse;
-    }
-
     #welcomeScreen.faded { opacity: 0; pointer-events: none; }
     #welcomeScreen.welcome-transitioning { pointer-events: none; }
     #boothBackgroundVideo,
     #welcomeImg,
+    #welcomeChoiceImg,
     #welcomeVideo {
       position: absolute;
       inset: 0;
@@ -296,33 +274,12 @@
     }
     #boothBackgroundVideo { z-index: 0; }
     #welcomeImg,
+    #welcomeChoiceImg,
     #welcomeVideo { z-index: -1; }
 
     #welcomeScreen.custom-idle-screen { overflow: hidden; background: #000 !important; }
-    #welcomeScreen.custom-idle-screen::before,
-    #welcomeScreen.custom-idle-screen::after,
-    #welcomeScreen.custom-photo-choice-screen::before,
-    #welcomeScreen.custom-photo-choice-screen::after {
-      display: block;
-      z-index: 1;
-      mix-blend-mode: screen;
-      opacity: 0.42;
-      background:
-        radial-gradient(circle at 14% 24%, rgba(255, 255, 255, 0.8) 0 2px, transparent 4px),
-        radial-gradient(circle at 82% 18%, rgba(255, 209, 91, 0.92) 0 3px, transparent 5px),
-        radial-gradient(circle at 72% 76%, rgba(255, 52, 161, 0.68) 0 3px, transparent 5px),
-        radial-gradient(circle at 24% 70%, rgba(255, 89, 118, 0.62) 0 2px, transparent 4px);
-      background-size: 280px 280px;
-      animation: boothArtworkSparkle 12s linear infinite;
-    }
-    #welcomeScreen.custom-idle-screen::after,
-    #welcomeScreen.custom-photo-choice-screen::after {
-      opacity: 0.26;
-      background-size: 420px 420px;
-      animation-duration: 18s;
-      animation-direction: reverse;
-    }
     #welcomeScreen.custom-idle-screen #welcomeImg,
+    #welcomeScreen.custom-idle-screen #welcomeChoiceImg,
     #welcomeScreen.custom-idle-screen #welcomeVideo { display: block !important; z-index: 0; }
     #welcomeScreen.custom-idle-screen #welcomeOverlay { position: absolute; inset: 0; z-index: 2; width: 100%; max-width: none; min-width: 0; max-height: none; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; animation: none; transform: none; overflow: visible; }
     #welcomeScreen.custom-idle-screen #welcomeEyebrow,
@@ -414,6 +371,7 @@
     #welcomeScreen.custom-idle-screen #startButton:focus-visible { outline: 4px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 7px #155eef, 0 12px 28px color-mix(in srgb, var(--accent) 38%, transparent); }
     #welcomeScreen.custom-photo-choice-screen { overflow: hidden; background: #000 !important; }
     #welcomeScreen.custom-photo-choice-screen #welcomeImg,
+    #welcomeScreen.custom-photo-choice-screen #welcomeChoiceImg,
     #welcomeScreen.custom-photo-choice-screen #welcomeVideo { display: block !important; z-index: 0; }
     #welcomeScreen.custom-photo-choice-screen #welcomeOverlay { position: absolute; inset: 0; z-index: 2; width: 100%; max-width: none; min-width: 0; max-height: none; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; animation: none; transform: none; overflow: visible; }
     #welcomeScreen.custom-photo-choice-screen #welcomeEyebrow,
@@ -450,6 +408,9 @@
       z-index: 4;
     }
     #welcomeScreen.custom-artwork-loading::after {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
       content: "Loading booth…";
       display: grid !important;
       place-items: center;
@@ -638,10 +599,6 @@
       #welcomeScreen.welcome-transitioning #welcomeOverlay::after { animation-duration: 1ms; }
       .start-button.welcome-hotspot-pressed,
       .welcome-mode-btn.welcome-hotspot-pressed { transition-duration: 1ms; }
-      #welcomeScreen.custom-idle-screen::before,
-      #welcomeScreen.custom-idle-screen::after,
-      #welcomeScreen.custom-photo-choice-screen::before,
-      #welcomeScreen.custom-photo-choice-screen::after,
       #boothScreen.has-theme-goodbye-screen #goodbyeOverlay::after { animation: none; }
     }
 
@@ -940,16 +897,6 @@
       0% { opacity: 0; }
       10% { opacity: 1; }
       100% { opacity: 0; }
-    }
-
-    @keyframes boothAmbientFloat {
-      from { transform: translate3d(-8px, -6px, 0) scale(1); }
-      to { transform: translate3d(10px, 8px, 0) scale(1.02); }
-    }
-
-    @keyframes boothArtworkSparkle {
-      from { background-position: 0 0, 0 0, 0 0, 0 0; }
-      to { background-position: 94px -116px, -142px 88px, 78px 132px, -72px -96px; }
     }
 
     @keyframes boothThankYouSweep {
@@ -1422,7 +1369,7 @@
       pointer-events: none;
     }
 
-    #welcomeImg {
+    #welcomeImg, #welcomeChoiceImg {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -1833,3 +1780,48 @@
       font-weight: 800;
       box-shadow: 0 8px 18px rgba(58, 88, 78, 0.1);
     }
+
+/* Keep preloaded artwork in the DOM without painting the inactive role. */
+#welcomeScreen #welcomeImg.hidden,
+#welcomeScreen #welcomeChoiceImg.hidden,
+#welcomeScreen #welcomeVideo.hidden { display: none !important; }
+#cameraWorkStatus,
+#stripProgress {
+  position: absolute;
+  top: clamp(64px, 10dvh, 100px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  padding: 10px 24px;
+  border: 2px solid rgba(255,255,255,.9);
+  border-radius: 999px;
+  background: #173b2b;
+  color: white;
+  font: 800 clamp(1rem, 2.4vw, 1.5rem) var(--font-label);
+  white-space: nowrap;
+  pointer-events: none;
+}
+#cameraWorkStatus.hidden,
+#stripProgress.hidden { display: none !important; }
+#cameraWorkStatus { z-index: 24; }
+#cameraWorkStatus, #stripProgress { max-width: calc(100vw - 32px); box-sizing: border-box; white-space: normal; text-align: center; }
+
+
+/* An artwork fallback is still a real guest screen, not a spinner. */
+#boothScreen.christmas-kids-flow #welcomeScreen:not(.custom-idle-screen):not(.custom-photo-choice-screen) #welcomeOverlay {
+  animation: none;
+  transform: none;
+  backdrop-filter: none;
+}
+#boothScreen.christmas-kids-flow #welcomeScreen:not(.custom-photo-choice-screen) #welcomeOverlay[data-step="mode"] .welcome-mode-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 600px) {
+  #boothScreen.christmas-kids-flow #welcomeScreen:not(.custom-photo-choice-screen) #welcomeOverlay[data-step="mode"] .welcome-mode-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.event-album-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; width: 100%; }
+.event-album-actions button { flex: 1 1 128px; min-height: 44px; }
+.event-album-actions button.hidden { display: none !important; }

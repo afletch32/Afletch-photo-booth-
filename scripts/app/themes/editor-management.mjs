@@ -642,8 +642,18 @@ export function createEditorManagementModule(__appRuntimeContext) {
     };
   }
 
+  function isChristmasKidsFlow() {
+    return getSelectedThemeKey() === "winter:christmasKids";
+  }
+
+  function getGoodbyeDurationMs() {
+    return isChristmasKidsFlow() ? 2600 : 1400;
+  }
+
   function syncBoothPersonality() {
     const personality = getBoothPersonality();
+    const christmas = isChristmasKidsFlow();
+    __appRuntimeContext.DOM.boothScreen?.classList.toggle("christmas-kids-flow", christmas);
     if (__appRuntimeContext.DOM.welcomeHostLine) __appRuntimeContext.DOM.welcomeHostLine.textContent = personality.welcome;
     if (__appRuntimeContext.DOM.boothHostPrompt) {
       __appRuntimeContext.DOM.boothHostPrompt.textContent =
@@ -651,9 +661,11 @@ export function createEditorManagementModule(__appRuntimeContext) {
     }
     if (__appRuntimeContext.DOM.qrCodeContainer) {
       const heading = __appRuntimeContext.DOM.qrCodeContainer.querySelector("h2");
-      if (heading) heading.textContent = personality.save;
+      if (heading) heading.textContent = christmas ? "Scan to save your photos" : personality.save;
     }
-    if (__appRuntimeContext.DOM.qrSaveCopy) __appRuntimeContext.DOM.qrSaveCopy.textContent = "Scan to save your photos.";
+    if (__appRuntimeContext.DOM.qrSaveCopy) __appRuntimeContext.DOM.qrSaveCopy.textContent = christmas
+      ? "Open your phone’s camera and point it at the QR code."
+      : "Scan to save your photos.";
   }
 
   function syncWelcomeLogo() {
@@ -1319,6 +1331,8 @@ export function createEditorManagementModule(__appRuntimeContext) {
     syncCaptureButtonText,
     getBoothPersonalitySource,
     getBoothPersonality,
+    isChristmasKidsFlow,
+    getGoodbyeDurationMs,
     syncBoothPersonality,
     syncWelcomeLogo,
     resolveThemeCaptureLabel,

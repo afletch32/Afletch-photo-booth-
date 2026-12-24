@@ -318,6 +318,8 @@ export function createImagingModule(__appRuntimeContext) {
           if (src) wrap.dataset.overlaySrc = src;
           wrap.title = __appRuntimeContext.getAssetPickerFilename(src);
           const img = document.createElement("img");
+          img.loading = "lazy";
+          img.decoding = "async";
           wrap.appendChild(img);
           img.src = __appRuntimeContext.withBust(
             overlay && overlay.renderSrc ? overlay.renderSrc : src
@@ -387,6 +389,8 @@ export function createImagingModule(__appRuntimeContext) {
       if (src) wrap.dataset.templateSrc = src;
       wrap.title = __appRuntimeContext.getAssetPickerFilename(src);
       const img = document.createElement("img");
+      img.loading = "lazy";
+      img.decoding = "async";
       wrap.appendChild(img);
       img.src = __appRuntimeContext.withBust(
         template && template.renderSrc ? template.renderSrc : src
@@ -490,6 +494,9 @@ export function createImagingModule(__appRuntimeContext) {
       if (!template || !template.src) {
         __appRuntimeContext.setCaptureAspect(null);
         __appRuntimeContext.updateCaptureAspect();
+      } else if (captureMode === "strip" && __appRuntimeContext.isChristmasKidsFlow() &&
+        __appRuntimeContext.DOM.stripProgress?.classList.contains("hidden")) {
+        __appRuntimeContext.prepareChristmasStripPreview(template);
       }
       return;
     }
@@ -527,6 +534,16 @@ export function createImagingModule(__appRuntimeContext) {
     if (template.__slotMetrics) return template.__slotMetrics;
     const metrics = {};
     const img = await __appRuntimeContext.loadImage(template.src);
+    if (__appRuntimeContext.hasExplicitPhotoSlots(template)) {
+      const photoSlots = __appRuntimeContext.normalizeOverlayPhotoSlots(template);
+      const firstSlot = photoSlots.find((slot) => slot.sourceIndex === 0) || photoSlots[0];
+      if (firstSlot && firstSlot.width > 0 && firstSlot.height > 0) {
+        metrics.aspect = (firstSlot.width * (img.naturalWidth || img.width)) / (firstSlot.height * (img.naturalHeight || img.height));
+        metrics.rows = new Set(photoSlots.map((slot, index) => slot.sourceIndex ?? index)).size;
+        template.__slotMetrics = metrics;
+        return metrics;
+      }
+    }
     const columnCount = __appRuntimeContext.getTemplateColumnCount(template && template.layout);
     const rows = __appRuntimeContext.getTemplateRowCount(
       template && template.layout,
@@ -772,7 +789,52 @@ export function createImagingModule(__appRuntimeContext) {
   }
 
   function getWelcomeArtworkMedia(entry) {
-    return __appRuntimeContext.isVideoAsset(entry) ? __appRuntimeContext.DOM.welcomeVideo : __appRuntimeContext.DOM.welcomeImg;
+    if (__appRuntimeContext.isVideoAsset(entry)) return __appRuntimeContext.DOM.welcomeVideo;
+    return entry?.role === "photo-choice"
+      ? __appRuntimeContext.DOM.welcomeChoiceImg || __appRuntimeContext.DOM.welcomeImg
+      : __appRuntimeContext.DOM.welcomeImg;
+  }
+
+  // Keep the exact assigned still artwork in two independent image elements.
+  // Swapping visibility reuses decoded pixels, including on later guests.
+  function preloadWelcomeArtwork() {
+    if (!__appRuntimeContext.isChristmasKidsFlow()) return;
+    for (const [entry, media] of [
+      [selectIdleScreenEntry(), __appRuntimeContext.DOM.welcomeImg],
+      [selectPhotoChoiceScreenEntry(), __appRuntimeContext.DOM.welcomeChoiceImg],
+    ]) {
+      if (!entry || !media || __appRuntimeContext.isVideoAsset(entry)) continue;
+      const src = __appRuntimeContext.getAssetEntrySrc(entry);
+      if (src && media.getAttribute("src") !== src) media.src = src;
+    }
+  }
+
+  function useReadyChristmasArtwork(entry, onIdleReady) {
+    if (!__appRuntimeContext.isChristmasKidsFlow() || __appRuntimeContext.isVideoAsset(entry)) return true;
+    const media = getWelcomeArtworkMedia(entry);
+    const src = __appRuntimeContext.getAssetEntrySrc(entry);
+    if (!media || !src) return false;
+    if (media.getAttribute("src") !== src) media.src = src;
+    if (media.complete && media.naturalWidth > 0 && media.currentSrc === media.src) return true;
+
+    // Do not put a blocking loading screen in front of guests. A cold or
+    // unavailable image uses the normal themed controls for this visit.
+    clearCustomIdleScreen();
+    document.querySelectorAll(".welcome-mode-btn[data-welcome-mode]").forEach((button) => {
+      ["left", "top", "width", "height"].forEach((property) => button.style.removeProperty(property));
+    });
+    const loadId = __appRuntimeContext.welcomeArtworkLoadId;
+    if (onIdleReady) {
+      media.onload = () => {
+        if (loadId !== __appRuntimeContext.welcomeArtworkLoadId ||
+          __appRuntimeContext.welcomeFlowStep !== "idle" ||
+          __appRuntimeContext.DOM.welcomeScreen.classList.contains("welcome-transitioning") ||
+          __appRuntimeContext.DOM.welcomeScreen.classList.contains("faded")) return;
+        onIdleReady();
+      };
+      if (media.complete && media.naturalWidth > 0) queueMicrotask(media.onload);
+    }
+    return false;
   }
 
   function positionIdleStartHotspot(entry) {
@@ -810,11 +872,11 @@ export function createImagingModule(__appRuntimeContext) {
     clearCustomArtworkLoadTimer();
     if (__appRuntimeContext.DOM.welcomeScreen) __appRuntimeContext.DOM.welcomeScreen.classList.remove("custom-idle-screen", "custom-photo-choice-screen", "marquee-start-screen", "artwork-start-hotspot-screen");
     if (__appRuntimeContext.DOM.welcomeScreen) __appRuntimeContext.DOM.welcomeScreen.classList.remove("custom-artwork-loading");
-    if (__appRuntimeContext.DOM.welcomeImg) {
-      __appRuntimeContext.DOM.welcomeImg.onload = null;
-      __appRuntimeContext.DOM.welcomeImg.onerror = null;
-      __appRuntimeContext.DOM.welcomeImg.src = "";
-      __appRuntimeContext.DOM.welcomeImg.classList.add("hidden");
+    for (const image of [__appRuntimeContext.DOM.welcomeImg, __appRuntimeContext.DOM.welcomeChoiceImg]) {
+      if (!image) continue;
+      image.onload = null;
+      image.onerror = null;
+      image.classList.add("hidden");
     }
     if (__appRuntimeContext.DOM.welcomeVideo) {
       __appRuntimeContext.DOM.welcomeVideo.onloadedmetadata = null;
@@ -870,6 +932,7 @@ export function createImagingModule(__appRuntimeContext) {
       __appRuntimeContext.showToast("Theme artwork could not load. Showing the standard screen.");
     };
     if (__appRuntimeContext.DOM.welcomeImg) __appRuntimeContext.DOM.welcomeImg.classList.add("hidden");
+    if (__appRuntimeContext.DOM.welcomeChoiceImg) __appRuntimeContext.DOM.welcomeChoiceImg.classList.add("hidden");
     if (__appRuntimeContext.DOM.welcomeVideo) __appRuntimeContext.DOM.welcomeVideo.classList.add("hidden");
     startCustomArtworkLoadFallback(fail);
     if (__appRuntimeContext.isVideoAsset(entry)) {
@@ -887,8 +950,9 @@ export function createImagingModule(__appRuntimeContext) {
       media.onerror = fail;
       if (media.getAttribute("src") !== src) {
         media.src = src;
-      } else if (media.currentSrc === media.src && media.complete && media.naturalWidth > 0) {
-        // Safari may not emit another load event for an already displayed image.
+      }
+      if (media.currentSrc === media.src && media.complete && media.naturalWidth > 0) {
+        // Safari may not emit another load event for already decoded artwork.
         finish();
       }
     }
@@ -898,6 +962,7 @@ export function createImagingModule(__appRuntimeContext) {
   function applyCustomPhotoChoiceScreen(entry) {
     const src = __appRuntimeContext.getAssetEntrySrc(entry);
     if (!src || !__appRuntimeContext.DOM.welcomeImg || !__appRuntimeContext.DOM.welcomeVideo || !__appRuntimeContext.DOM.welcomeScreen) return false;
+    if (!useReadyChristmasArtwork(entry)) return false;
     __appRuntimeContext.DOM.welcomeScreen.classList.remove("custom-idle-screen");
     __appRuntimeContext.DOM.welcomeScreen.classList.add("custom-photo-choice-screen", "custom-artwork-loading");
     return loadWelcomeArtwork(entry, () => positionPhotoChoiceHotspots(entry));
@@ -909,6 +974,7 @@ export function createImagingModule(__appRuntimeContext) {
       clearCustomIdleScreen();
       return false;
     }
+    if (!useReadyChristmasArtwork(entry, () => applyCustomIdleScreen(entry))) return false;
     __appRuntimeContext.DOM.welcomeScreen.classList.remove("custom-photo-choice-screen");
     __appRuntimeContext.DOM.welcomeScreen.classList.toggle("marquee-start-screen", entry?.buttonZones?.start?.variant === "marquee");
     // Artwork may already include its own Tap to Start label. Keep its overlay
@@ -926,6 +992,7 @@ export function createImagingModule(__appRuntimeContext) {
     __appRuntimeContext.updateShowcaseDemoUi();
     __appRuntimeContext.syncBoothPersonality();
     __appRuntimeContext.syncWelcomeLogo();
+    preloadWelcomeArtwork();
     __appRuntimeContext.setBoothControlsVisible(false);
     if (__appRuntimeContext.DOM.boothScreen) __appRuntimeContext.DOM.boothScreen.classList.add("welcome-active");
     if (__appRuntimeContext.DOM.confirmModal) __appRuntimeContext.DOM.confirmModal.style.display = "none";
@@ -1018,7 +1085,13 @@ export function createImagingModule(__appRuntimeContext) {
       hideWelcome();
     })) return;
     __appRuntimeContext.unlockBoothAudio();
-    __appRuntimeContext.playThemeCue("tap", "tap");
+    if (__appRuntimeContext.isChristmasKidsFlow()) {
+      if (!__appRuntimeContext.playThemeSoundEffect("tap", {
+        sourceOverride: "/assets/themes/christmas-kids/sounds/photo-type-sleigh-bell.mp3",
+      })) __appRuntimeContext.playBoothSound("tap");
+    } else {
+      __appRuntimeContext.playThemeCue("tap", "tap");
+    }
   }
 
   function goBackFromWelcome(event) {
@@ -1057,7 +1130,7 @@ export function createImagingModule(__appRuntimeContext) {
     const ws = __appRuntimeContext.DOM.welcomeScreen;
     if (!ws) return;
     if (ws.classList.contains("faded")) return;
-    __appRuntimeContext.playBoothSound("success");
+    if (!__appRuntimeContext.isChristmasKidsFlow()) __appRuntimeContext.playBoothSound("success");
     ws.classList.add("faded");
     if (__appRuntimeContext.DOM.boothScreen) __appRuntimeContext.DOM.boothScreen.classList.remove("welcome-active");
     if (__appRuntimeContext.currentMode !== "360") {
@@ -1166,6 +1239,13 @@ export function createImagingModule(__appRuntimeContext) {
     return true;
   }
 
+  function setCameraWorkStatus(message = "") {
+    const status = document.getElementById("cameraWorkStatus");
+    if (!status) return;
+    status.textContent = message;
+    status.classList.toggle("hidden", !message);
+  }
+
   async function startCamera(autoStartBooth = false, { themeReady = false } = {}) {
     if (__appRuntimeContext.isStartingCamera) return;
     __appRuntimeContext.isStartingCamera = true;
@@ -1175,6 +1255,7 @@ export function createImagingModule(__appRuntimeContext) {
       if (!themeReady) __appRuntimeContext.loadTheme(__appRuntimeContext.getSelectedThemeKey());
 
       if (__appRuntimeContext.isBoothTestMode()) {
+        setCameraWorkStatus();
         setBoothTestCameraStream();
         __appRuntimeContext.showToast("Booth test camera enabled");
         if (autoStartBooth) startBoothFlow();
@@ -1209,6 +1290,7 @@ export function createImagingModule(__appRuntimeContext) {
 
       if (__appRuntimeContext.stream) {
         // Camera already available; only proceed to booth if requested
+        setCameraWorkStatus();
         startLiveImagingPipeline();
         updateCameraDeviceStatus(__appRuntimeContext.stream);
         if (autoStartBooth) startBoothFlow();
@@ -1241,6 +1323,7 @@ export function createImagingModule(__appRuntimeContext) {
         return;
       }
 
+      setCameraWorkStatus("Starting camera… Allow camera access if asked.");
       navigator.mediaDevices
         .getUserMedia({ video: true, audio: false })
         .then((s) => {
@@ -1256,10 +1339,25 @@ export function createImagingModule(__appRuntimeContext) {
           }
           startLiveImagingPipeline();
           __appRuntimeContext.syncOverlayPreviewSurface({ mode: "live" });
+          const video = __appRuntimeContext.DOM.video;
+          if (video && video.readyState < 2) {
+            setCameraWorkStatus("Starting live preview…");
+            const ready = () => {
+              if (__appRuntimeContext.stream === s) setCameraWorkStatus();
+            };
+            video.addEventListener("loadeddata", ready, { once: true });
+            setTimeout(() => {
+              if (__appRuntimeContext.stream === s && video.readyState < 2)
+                setCameraWorkStatus("Camera connected but no preview yet. Ask the attendant to check it.");
+            }, 12000);
+          } else {
+            setCameraWorkStatus();
+          }
           __appRuntimeContext.showToast("Camera permission granted");
           if (autoStartBooth) startBoothFlow();
         })
         .catch((err) => {
+          setCameraWorkStatus("Camera could not start. Ask the attendant to check camera access.");
           console.error("Camera Error:", err);
           alert(
             "Could not access the camera. Please ensure it is not in use by another application and that you have granted permission.\n\nError: " +
@@ -1270,6 +1368,7 @@ export function createImagingModule(__appRuntimeContext) {
           __appRuntimeContext.isStartingCamera = false;
         });
     } catch (e) {
+      setCameraWorkStatus("Camera could not start. Ask the attendant to check camera access.");
       __appRuntimeContext.isStartingCamera = false;
     }
   }
@@ -1642,6 +1741,7 @@ export function createImagingModule(__appRuntimeContext) {
     startCustomArtworkLoadFallback,
     clearCustomIdleScreen,
     positionPhotoChoiceHotspots,
+    preloadWelcomeArtwork,
     loadWelcomeArtwork,
     applyCustomPhotoChoiceScreen,
     applyCustomIdleScreen,

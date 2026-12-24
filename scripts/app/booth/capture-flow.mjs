@@ -1,15 +1,24 @@
 export function createCaptureFlowModule(__appRuntimeContext) {
+  function setCaptureWorkStatus(message = "") {
+    const progress = __appRuntimeContext.DOM.stripProgress;
+    if (!progress) return;
+    progress.textContent = message;
+    progress.classList.toggle("hidden", !message);
+  }
+
   async function capturePhotoFlow() {
     __appRuntimeContext.lastCaptureFlow = capturePhotoFlow; // Store this function for retake
     __appRuntimeContext.setMobileSettingsOpen(false);
     __appRuntimeContext.setBoothControlsVisible(false);
     const livePhotoEnabled = __appRuntimeContext.mode === "live-photo" && __appRuntimeContext.getLivePhotoEnabled();
-    const photo = await countdownAndSnap({
-      live: livePhotoEnabled,
-      instant: __appRuntimeContext.getInstantCaptureEnabled(),
-    });
     let finalPreviewStarted = false;
     try {
+      setCaptureWorkStatus("Get ready for your photo");
+      const photo = await countdownAndSnap({
+        live: livePhotoEnabled,
+        instant: __appRuntimeContext.getInstantCaptureEnabled(),
+      });
+      setCaptureWorkStatus("Preparing your photo…");
       const finalized = await __appRuntimeContext.finalizeToPrint(photo, __appRuntimeContext.selectedOverlay);
       if (!finalized?.previewUrl || !finalized.blob) {
         __appRuntimeContext.showToast("Could not finish that photo. Please try again.");
@@ -57,8 +66,17 @@ export function createCaptureFlowModule(__appRuntimeContext) {
           __appRuntimeContext.DOM.qrHint.style.display = "block";
         }
       });
+    } catch (error) {
+      console.error("Photo capture failed", error);
+      __appRuntimeContext.showToast("Could not finish that photo. Please try again.");
     } finally {
-      if (!finalPreviewStarted) __appRuntimeContext.leaveFinalizingState();
+      setCaptureWorkStatus();
+      if (!finalPreviewStarted) {
+        __appRuntimeContext.leaveFinalizingState();
+        __appRuntimeContext.clearPreviewFreezeFrame();
+        __appRuntimeContext.DOM.boothScreen?.classList.remove("countdown-mode");
+        __appRuntimeContext.setBoothControlsVisible(true);
+      }
     }
   }
 
@@ -86,6 +104,7 @@ export function createCaptureFlowModule(__appRuntimeContext) {
       setLiveClip(clip);
       const posterCanvas = drawToCanvasFromVideo();
       const posterUrl = posterCanvas.toDataURL("image/jpeg", 0.9);
+      setCaptureWorkStatus("Uploading your recording…");
       const uploadResult = await __appRuntimeContext.uploadCaptureOnce({
         previewUrl: posterUrl,
         mediaBlob: clip,
@@ -100,6 +119,7 @@ export function createCaptureFlowModule(__appRuntimeContext) {
       });
       __appRuntimeContext.recordAnalytics("message", "video");
     } finally {
+      setCaptureWorkStatus();
       if (__appRuntimeContext.DOM.captureBtn) {
         __appRuntimeContext.DOM.captureBtn.textContent = "Record Message";
         __appRuntimeContext.DOM.captureBtn.classList.remove("recording-stop");
@@ -114,6 +134,7 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     playThemeCue("tap", "tap");
     if (__appRuntimeContext.DOM.boothScreen && __appRuntimeContext.DOM.boothScreen.classList.contains("welcome-active"))
       return;
+    if (__appRuntimeContext.isStartingCamera) return;
     if (__appRuntimeContext.isBoothTestMode() && __appRuntimeContext.mode !== "message") {
       __appRuntimeContext.showFinal(__appRuntimeContext.buildBoothTestFinalImage(), {
         shareUrl: __appRuntimeContext.BOOTH_TEST_SHARE_URL,
@@ -527,6 +548,15 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     } else {
       __appRuntimeContext.captureAspectRatio = null;
     }
+    const isChristmasStrip = __appRuntimeContext.isChristmasKidsFlow() && __appRuntimeContext.getSelectedCaptureMode() === "strip";
+    const booth = __appRuntimeContext.DOM.boothScreen;
+    if (isChristmasStrip && __appRuntimeContext.captureAspectRatio) {
+      booth?.classList.add("christmas-strip-crop");
+      booth?.style.setProperty("--strip-slot-aspect", String(__appRuntimeContext.captureAspectRatio));
+    } else {
+      booth?.classList.remove("christmas-strip-crop");
+      booth?.style.removeProperty("--strip-slot-aspect");
+    }
     updateCaptureAspect();
   }
 
@@ -617,8 +647,32 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     else window.addEventListener("load", schedule, { once: true });
   }
 
+  const preloadedSoundEffects = new Map();
+
+  function warmThemeSoundEffects(theme) {
+    if (!__appRuntimeContext.isChristmasKidsFlow() || !__appRuntimeContext.getThemeSoundsEnabled()) return;
+    const urls = [...new Set([...Object.values(theme.soundEffects || {}).flat(), "/assets/themes/christmas-kids/sounds/photo-type-sleigh-bell.mp3"]
+      .filter((value) => typeof value === "string" && value.trim())
+      .map((value) => value.trim()))].slice(0, 16);
+    for (const [url, audio] of preloadedSoundEffects) {
+      if (!urls.includes(url)) {
+        if (audio !== __appRuntimeContext.boothThemeAudio) audio.removeAttribute("src");
+        preloadedSoundEffects.delete(url);
+      }
+    }
+    for (const url of urls) {
+      if (preloadedSoundEffects.has(url)) continue;
+      const audio = new Audio();
+      audio.preload = "auto";
+      audio.src = url;
+      audio.load();
+      preloadedSoundEffects.set(url, audio);
+    }
+  }
+
   function preloadThemeOrientationAssets(theme) {
     if (!theme) return;
+    warmThemeSoundEffects(theme);
     const orientation = __appRuntimeContext.getGuestScreenOrientation();
     const sources = [];
     const add = (value) => {
@@ -636,6 +690,10 @@ export function createCaptureFlowModule(__appRuntimeContext) {
         .forEach(add);
       const backgrounds = Array.isArray(theme.backgrounds) ? theme.backgrounds : [];
       add(backgrounds.find((entry) => String(__appRuntimeContext.getAssetEntrySrc(entry)).toLowerCase().includes(orientation)) || backgrounds[0]);
+      if (__appRuntimeContext.isChristmasKidsFlow()) {
+        __appRuntimeContext.filterPhotoOverlaysByOrientation(__appRuntimeContext.getOverlayList(theme), orientation).slice(0, 2).forEach(add);
+        __appRuntimeContext.filterAssetsForMode(__appRuntimeContext.getTemplateList(theme), "strip").slice(0, 2).forEach(add);
+      }
       sources.forEach((src) => loadImage(src).catch(() => {}));
     });
   }
@@ -1190,56 +1248,115 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     return c;
   }
 
+  let stripCaptureBusy = false;
+
   async function runStripSequence(template) {
-    __appRuntimeContext.lastCaptureFlow = () => runStripSequence(template); // Store this function for retake
-    // 3 photos automatically with pauses
+    if (stripCaptureBusy) return;
+    stripCaptureBusy = true;
+    __appRuntimeContext.lastCaptureFlow = () => runStripSequence(template);
+    const christmas = __appRuntimeContext.isChristmasKidsFlow();
+    const progress = __appRuntimeContext.DOM.stripProgress;
     const shots = [];
     clearLiveClip();
     const lastShotImg = document.getElementById("lastShot");
-    const { state: previewState, prevAspect } = await __appRuntimeContext.prepareStripCapture(
-      template
-    );
+    let previewState, prevAspect;
     let previewRestored = false;
     __appRuntimeContext.setBoothControlsVisible(false);
     if (lastShotImg) lastShotImg.style.display = "none";
-    for (let i = 0; i < 3; i++) {
-      if (lastShotImg) lastShotImg.style.display = "none";
-      const snap = await countdownAndSnap();
-      const frozenSnap = cloneCanvasForStrip(snap) || snap;
-      shots.push(frozenSnap);
-      if (i < 2) {
-        try {
-          if (lastShotImg) {
-            lastShotImg.src = frozenSnap.toDataURL("image/png");
-            lastShotImg.style.display = "block";
-            await delay(1200);
-            lastShotImg.style.display = "none";
-          }
-        } catch (_) {}
-        const remaining = 3000 - (lastShotImg ? 1200 : 0);
-        if (remaining > 0) await delay(remaining);
-      }
-    }
     try {
+      setCaptureWorkStatus("Preparing your photo strip…");
+      ({ state: previewState, prevAspect } = await __appRuntimeContext.prepareStripCapture(template));
+      for (let i = 0; i < 3; i++) {
+        setCaptureWorkStatus(`Photo ${i + 1} of 3`);
+        if (lastShotImg) lastShotImg.style.display = "none";
+        const snap = await countdownAndSnap();
+        const frozenSnap = cloneCanvasForStrip(snap) || snap;
+        shots.push(frozenSnap);
+        if (i < 2) {
+          try {
+            if (lastShotImg) {
+              lastShotImg.src = frozenSnap.toDataURL("image/png");
+              lastShotImg.style.display = "block";
+              await delay(1200);
+              lastShotImg.style.display = "none";
+            }
+          } catch (_) {}
+          if (christmas) {
+            // The previous still should not obscure the live posing view for the next shot.
+            __appRuntimeContext.clearPreviewFreezeFrame();
+            __appRuntimeContext.clearOverlayPreviewSurface();
+            __appRuntimeContext.DOM.boothScreen?.classList.remove("countdown-mode");
+          }
+          const remaining = 3000 - (lastShotImg ? 1200 : 0);
+          if (remaining > 0) await delay(remaining);
+        }
+      }
+      setCaptureWorkStatus("Making your photo strip…");
       const stripUrl = await __appRuntimeContext.composeStrip(template, shots);
-      // Keep the capture surface cleared until the completed strip is ready for
-      // showFinal(); restoring it here briefly exposed an empty template frame.
+      if (!stripUrl) throw new Error("Empty photo strip");
+      if (progress) progress.classList.add("hidden");
+      // Keep the capture surface cleared until the completed strip is visible.
       __appRuntimeContext.enterFinalizingState(stripUrl);
-      const uploadResult = await __appRuntimeContext.uploadCaptureOnce({
-        previewUrl: stripUrl,
-        resourceType: "image",
-        modeName: "strip",
-      });
-      __appRuntimeContext.showFinal(__appRuntimeContext.getDeliveredFilterPreviewUrl(stripUrl, uploadResult), {
-        shareUrl: uploadResult.publicUrl,
-        uploadQueued: uploadResult.queued,
-      });
+      if (christmas) {
+        showChristmasStripWhileUploading(stripUrl);
+      } else {
+        setCaptureWorkStatus("Uploading your photo strip…");
+        const uploadResult = await __appRuntimeContext.uploadCaptureOnce({
+          previewUrl: stripUrl,
+          resourceType: "image",
+          modeName: "strip",
+        });
+        __appRuntimeContext.showFinal(__appRuntimeContext.getDeliveredFilterPreviewUrl(stripUrl, uploadResult), {
+          shareUrl: uploadResult.publicUrl,
+          uploadQueued: uploadResult.queued,
+        });
+      }
       previewRestored = true;
       __appRuntimeContext.recordAnalytics("strip", template.src);
+    } catch (error) {
+      console.error("Strip capture failed", error);
+      __appRuntimeContext.showToast("Could not finish your photo strip. Please try again.");
+      __appRuntimeContext.clearPreviewFreezeFrame();
+      __appRuntimeContext.leaveFinalizingState();
+      if (__appRuntimeContext.DOM.boothScreen) __appRuntimeContext.DOM.boothScreen.classList.remove("countdown-mode");
+      __appRuntimeContext.setBoothControlsVisible(true);
     } finally {
+      setCaptureWorkStatus();
       if (!previewRestored) __appRuntimeContext.restorePreviewState(previewState);
-      setCaptureAspect(prevAspect);
+      if (previewState) setCaptureAspect(prevAspect);
+      stripCaptureBusy = false;
     }
+  }
+
+  function showChristmasStripWhileUploading(stripUrl) {
+    const meta = __appRuntimeContext.getCaptureUploadMeta({ modeName: "strip" });
+    const pendingLink = __appRuntimeContext.cloudinaryConfigured()
+      ? __appRuntimeContext.getPendingShareUrl(meta.captureId) : "";
+    const uploadState = { status: "pending" };
+    const uploadToken = ++__appRuntimeContext.activeFinalUploadToken;
+    __appRuntimeContext.lastOutputSurfaceTrace = __appRuntimeContext.createOutputSurfaceTrace(stripUrl, { captureId: meta.captureId });
+    __appRuntimeContext.showFinal(stripUrl, {
+      shareUrl: pendingLink,
+      uploadPending: true,
+      uploadState,
+    });
+    const complete = (status) => {
+      uploadState.status = status;
+      if (uploadToken !== __appRuntimeContext.activeFinalUploadToken) return;
+      __appRuntimeContext.syncFinalUploadHint(uploadState);
+    };
+    void __appRuntimeContext.uploadCaptureOnce({
+      ...meta,
+      previewUrl: stripUrl,
+      resourceType: "image",
+      modeName: "strip",
+      traceToken: uploadToken,
+    }).then((result) => {
+      complete(result.queued || result.galleryQueued ? "queued" : result.publicUrl && result.galleryReady ? "ready" : "failed");
+    }).catch((error) => {
+      console.error("Photo strip upload failed", error);
+      complete("failed");
+    });
   }
 
   function delay(ms) {
@@ -1291,40 +1408,40 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     return typeof soundEffects[kind] === "string" && Boolean(soundEffects[kind].trim());
   }
 
-  function playThemeSoundEffect(kind, { afterCurrent = false } = {}) {
+  function playThemeSoundEffect(kind, { afterCurrent = false, sourceOverride = "" } = {}) {
     if (!__appRuntimeContext.boothAudioEnabled || !__appRuntimeContext.getThemeSoundsEnabled()) return false;
-    const src = getThemeSoundEffect(kind);
+    const src = sourceOverride || getThemeSoundEffect(kind);
     if (!src) return false;
 
     const start = () => {
       if (__appRuntimeContext.boothThemeAudio) {
+        __appRuntimeContext.boothThemeAudio.onended = null;
         __appRuntimeContext.boothThemeAudio.pause();
         __appRuntimeContext.boothThemeAudio.currentTime = 0;
       }
-      const audio = new Audio(src);
+      const audio = __appRuntimeContext.isChristmasKidsFlow()
+        ? preloadedSoundEffects.get(src) || new Audio(src) : new Audio(src);
       __appRuntimeContext.boothThemeAudio = audio;
       audio.preload = "auto";
       audio.volume = 0.72;
-      audio.addEventListener(
-        "ended",
-        () => {
-          if (__appRuntimeContext.boothThemeAudio === audio) __appRuntimeContext.boothThemeAudio = null;
-        },
-        { once: true }
-      );
-      audio.play().catch(() => {});
+      audio.onended = () => {
+        if (__appRuntimeContext.boothThemeAudio === audio) __appRuntimeContext.boothThemeAudio = null;
+      };
+      audio.play().catch(() => {
+        if (!__appRuntimeContext.isChristmasKidsFlow() || __appRuntimeContext.boothThemeAudio !== audio) return;
+        __appRuntimeContext.boothThemeAudio = null;
+        const fallback = __appRuntimeContext.THEME_SOUND_SLOTS?.find(slot => slot.key === kind)?.fallbackCue;
+        if (fallback) playBoothSound(fallback);
+      });
     };
 
     const current = __appRuntimeContext.boothThemeAudio;
     if (afterCurrent && current && !current.paused && !current.ended) {
-      current.addEventListener(
-        "ended",
-        () => {
-          if (__appRuntimeContext.boothThemeAudio === current) __appRuntimeContext.boothThemeAudio = null;
-          start();
-        },
-        { once: true }
-      );
+      current.onended = () => {
+        if (__appRuntimeContext.boothThemeAudio !== current) return;
+        __appRuntimeContext.boothThemeAudio = null;
+        start();
+      };
     } else {
       start();
     }
@@ -1490,6 +1607,8 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     await delay(50);
     if (!live) setRecordingHighlight(false);
     const livePromise = live ? captureLiveClip(__appRuntimeContext.LIVE_PHOTO_DURATION_MS) : null;
+    const captureProgress = __appRuntimeContext.DOM.stripProgress;
+    if (captureProgress?.textContent === "Get ready for your photo") setCaptureWorkStatus("Capturing your photo…");
     const shot = await __appRuntimeContext.getCurrentProcessedFrameCanvas();
     if (torchUsed) await setTorch(false);
     freezeCapturePreview(shot);
@@ -1707,6 +1826,8 @@ export function createCaptureFlowModule(__appRuntimeContext) {
     updateCountdownFontSize,
     loadImage,
     preloadThemeOrientationAssets,
+    warmThemeSoundEffects,
+    showChristmasStripWhileUploading,
     cacheActiveThemeOrientation,
     loadDrawableMedia,
     getOrientationFromImage,
