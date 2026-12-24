@@ -280,13 +280,13 @@ test("decorative floating dots are absent on a non-Christmas theme as well", asy
   await page.setViewportSize({ width: 1366, height: 1024 });
   await page.addInitScript(() => {
     localStorage.setItem("photoboothRemoteSync", "false");
-    localStorage.setItem("photoboothLastThemeKey", "general:backToSchool");
+    localStorage.setItem("photoboothLastThemeKey", "general:summer");
   });
   await page.route("**/api/**", route => route.request().method() === "GET" ? route.continue() : route.fulfill({ json: { ok: true } }));
   await page.route("https://fonts.googleapis.com/**", route => route.fulfill({ contentType: "text/css", body: "" }));
   await page.goto("/?testMode=booth&qaState=welcome", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => !!window.__photoboothTest);
-  await expect.poll(() => page.evaluate(() => window.__photoboothTest.getSelectedThemeKey())).toBe("general:backToSchool");
+  await expect.poll(() => page.evaluate(() => window.__photoboothTest.getSelectedThemeKey())).toBe("general:summer");
   await expect(page.locator("#startButton")).toBeVisible();
   await expect(page.locator("#welcomeScreen")).not.toHaveClass(/custom-artwork-loading/);
   await expectNoFloatingDots(page);

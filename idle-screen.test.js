@@ -607,10 +607,11 @@ test("saved Avery themes receive new built-in overlays without replacing custom 
   assert.ok(migration.includes("...missingGreenBackgroundDefaults.map(cloneThemeValue)"));
 });
 
-test("custom guest artwork keeps lightweight ambient motion without blocking hotspots", () => {
-  assert.ok(html.includes("#welcomeScreen.custom-idle-screen::before"));
-  assert.ok(html.includes("#welcomeScreen.custom-photo-choice-screen::before"));
-  assert.ok(html.includes("animation: boothArtworkSparkle 12s linear infinite"));
+test("guest artwork has no decorative floating dots while keeping thank-you motion and hotspots", () => {
+  assert.ok(!html.includes("#welcomeScreen.custom-idle-screen::before"));
+  assert.ok(!html.includes("#welcomeScreen.custom-photo-choice-screen::before"));
+  assert.ok(!html.includes("boothArtworkSparkle"));
+  assert.ok(!html.includes("boothAmbientFloat"));
   assert.ok(html.includes("#boothScreen.has-theme-goodbye-screen #goodbyeOverlay::after"));
   assert.ok(html.includes("@keyframes boothThankYouSweep"));
   assert.ok(html.includes("pointer-events: none;"));
