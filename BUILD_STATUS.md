@@ -14,6 +14,13 @@
 
 # Build status
 
+- Current goal: Remove the white matte from Christmas for Kids overlays.
+- Done: Made near-white neutral pixels transparent in the four single-photo PNG overlays and refreshed thumbnails.
+- In progress: Validate and release.
+- Next steps: Verify the live booth preview.
+- Known bugs/blockers: Physical device verification remains pending.
+- Important decisions: Preserve slot geometry and the existing rendering layers.
+
 - Current goal: Keep the booth readiness panel compact.
 - Done: The readiness check now starts collapsed as one row. Expand it to access all checks and controls.
 - In progress: None.

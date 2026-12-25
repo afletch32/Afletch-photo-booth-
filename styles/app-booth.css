@@ -1833,3 +1833,15 @@
       font-weight: 800;
       box-shadow: 0 8px 18px rgba(58, 88, 78, 0.1);
     }
+
+/* Photo frames sit directly over the booth background. */
+#boothScreen.mode-live-photo #videoContainer {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+#boothScreen.mode-live-photo #videoContainer::before {
+  background: none;
+}
