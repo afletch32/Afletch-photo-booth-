@@ -14,6 +14,13 @@
 
 # Build status
 
+- Current goal: Align Elf Scout overlays with the photo edges.
+- Done: Set the six built-in Elf Scout photo slots to full canvas so artwork layers over the entire photo.
+- In progress: Release verification.
+- Next steps: Check live camera appearance.
+- Known bugs/blockers: Existing saved theme overrides may retain earlier slot coordinates.
+- Important decisions: Use the same full-canvas geometry in preview and capture.
+
 - Current goal: Remove the white matte from Christmas for Kids overlays.
 - Done: Made near-white neutral pixels transparent in the four single-photo PNG overlays and refreshed thumbnails.
 - In progress: Validate and release.

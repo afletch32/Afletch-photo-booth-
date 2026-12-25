@@ -1379,7 +1379,7 @@ export function createBuiltinThemeData({ pruneUnapprovedThemes, approvedThemeKey
               type: "photo",
               orientation: "portrait",
               aspectRatio: "2:3",
-              photoSlots: [{ x: 0.08333333333333333, y: 0.05555555555555555, width: 0.8333333333333334, height: 0.8333333333333334, borderRadius: 0 }],
+              photoSlots: [{ x: 0, y: 0, width: 1, height: 1, borderRadius: 0 }],
             },
             {
               src: "/assets/themes/christmas-kids/elf-scout/overlays/elf-scout-overlay-minimal-landscape.png",
@@ -1387,7 +1387,7 @@ export function createBuiltinThemeData({ pruneUnapprovedThemes, approvedThemeKey
               type: "photo",
               orientation: "landscape",
               aspectRatio: "3:2",
-              photoSlots: [{ x: 0.10555555555555556, y: 0.058333333333333334, width: 0.7888888888888889, height: 0.8333333333333334, borderRadius: 0 }],
+              photoSlots: [{ x: 0, y: 0, width: 1, height: 1, borderRadius: 0 }],
             },
             {
               src: "/assets/themes/christmas-kids/elf-scout/overlays/elf-scout-overlay-corners-portrait.png",
@@ -1395,7 +1395,7 @@ export function createBuiltinThemeData({ pruneUnapprovedThemes, approvedThemeKey
               type: "photo",
               orientation: "portrait",
               aspectRatio: "2:3",
-              photoSlots: [{ x: 0.08333333333333333, y: 0.05555555555555555, width: 0.8333333333333334, height: 0.8333333333333334, borderRadius: 0 }],
+              photoSlots: [{ x: 0, y: 0, width: 1, height: 1, borderRadius: 0 }],
             },
             {
               src: "/assets/themes/christmas-kids/elf-scout/overlays/elf-scout-overlay-corners-landscape.png",
@@ -1403,7 +1403,7 @@ export function createBuiltinThemeData({ pruneUnapprovedThemes, approvedThemeKey
               type: "photo",
               orientation: "landscape",
               aspectRatio: "3:2",
-              photoSlots: [{ x: 0.10555555555555556, y: 0.058333333333333334, width: 0.7888888888888889, height: 0.8333333333333334, borderRadius: 0 }],
+              photoSlots: [{ x: 0, y: 0, width: 1, height: 1, borderRadius: 0 }],
             },
             {
               src: "/assets/themes/christmas-kids/elf-scout/overlays/elf-scout-overlay-garland-portrait.png",
@@ -1411,7 +1411,7 @@ export function createBuiltinThemeData({ pruneUnapprovedThemes, approvedThemeKey
               type: "photo",
               orientation: "portrait",
               aspectRatio: "2:3",
-              photoSlots: [{ x: 0.08333333333333333, y: 0.05555555555555555, width: 0.8333333333333334, height: 0.8333333333333334, borderRadius: 0 }],
+              photoSlots: [{ x: 0, y: 0, width: 1, height: 1, borderRadius: 0 }],
             },
             {
               src: "/assets/themes/christmas-kids/elf-scout/overlays/elf-scout-overlay-garland-landscape.png",
@@ -1419,7 +1419,7 @@ export function createBuiltinThemeData({ pruneUnapprovedThemes, approvedThemeKey
               type: "photo",
               orientation: "landscape",
               aspectRatio: "3:2",
-              photoSlots: [{ x: 0.10555555555555556, y: 0.058333333333333334, width: 0.7888888888888889, height: 0.8333333333333334, borderRadius: 0 }],
+              photoSlots: [{ x: 0, y: 0, width: 1, height: 1, borderRadius: 0 }],
             },
           ],
           templates: [
