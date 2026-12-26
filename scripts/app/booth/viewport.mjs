@@ -363,12 +363,6 @@ export function createViewportModule(__appRuntimeContext) {
         shouldOpen ? "false" : "true"
       );
     }
-    if (__appRuntimeContext.DOM.overlayPickerButton) {
-      __appRuntimeContext.DOM.overlayPickerButton.setAttribute(
-        "aria-expanded",
-        shouldOpen ? "true" : "false"
-      );
-    }
   }
 
   function syncMobileSettingsUi() {

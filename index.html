@@ -748,11 +748,11 @@
         </div>
       </div>
     </div>
-    <button id="overlayPickerButton" class="overlay-picker-control hidden" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobileSettingsSheet" aria-label="Choose a photo frame">
-      <span class="overlay-picker-icon" aria-hidden="true">▧</span>
-      <span class="overlay-picker-label">Choose a frame</span>
-      <span class="overlay-picker-chevron" aria-hidden="true">›</span>
-    </button>
+    <div id="overlayPickerButton" class="overlay-picker-control hidden" role="group" aria-label="Photo frame">
+      <button type="button" data-frame-step="-1" aria-label="Previous frame">‹</button>
+      <span class="overlay-picker-label" aria-live="polite">No frame</span>
+      <button type="button" data-frame-step="1" aria-label="Next frame">›</button>
+    </div>
     <div id="countdownOverlay"></div>
     <div id="flashOverlay"></div>
     <div id="goodbyeOverlay" aria-live="polite">

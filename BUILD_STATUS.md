@@ -14,6 +14,13 @@
 
 # Build status
 
+- Current goal: Restore arrow controls for photo frames.
+- Done: Previous and next arrows cycle through available frames and No frame.
+- In progress: Production verification.
+- Next steps: Check the controls with the live camera.
+- Known bugs/blockers: Physical camera verification remains pending.
+- Important decisions: Reuse the existing frame cycling behavior. All 320 unit tests pass.
+
 - Current goal: Align Elf Scout overlays with the photo edges.
 - Done: Set the six built-in Elf Scout photo slots to full canvas so artwork layers over the entire photo.
 - In progress: Release verification.

@@ -184,9 +184,12 @@ export function createEventProfileModule(__appRuntimeContext) {
       );
     }
     if (__appRuntimeContext.DOM.overlayPickerButton) {
-      __appRuntimeContext.DOM.overlayPickerButton.addEventListener("click", () =>
-        __appRuntimeContext.setMobileSettingsOpen(true)
-      );
+      __appRuntimeContext.DOM.overlayPickerButton.querySelectorAll("[data-frame-step]").forEach((button) => {
+        button.addEventListener("click", () => {
+          __appRuntimeContext.cyclePhotoOverlay(Number(button.dataset.frameStep));
+          __appRuntimeContext.syncOverlayPickerUi();
+        });
+      });
     }
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {

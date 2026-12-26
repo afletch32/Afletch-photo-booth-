@@ -1483,24 +1483,14 @@ test("guest booths use the filter preset selected by the admin", () => {
   );
 });
 
-test("booth overlay chooser uses a single full-screen panel trigger", () => {
+test("booth overlay chooser uses previous and next arrows", () => {
   const html = readProjectFile("index.html");
-  const app = readProjectFile("scripts/app.js");
+  const controls = readProjectFile("scripts/app/setup/event-profile.mjs");
   assert.ok(html.includes('id="overlayPickerButton"'));
-  assert.ok(html.includes('id="mobileSettingsSheet"'));
-  assert.ok(html.includes("Choose a frame"));
-  assert.ok(!html.includes("frameCarouselName"));
-  assert.ok(!html.includes("framePrevBtn") && !html.includes("frameNextBtn"));
-  assert.ok(app.includes("function syncOverlayPickerUi()"));
-  assert.ok(!app.includes("function moveBoothFrame(direction)"));
-  assert.ok(!app.includes("const first = getFirstPhotoOverlayForOrientation(next);"));
-  assert.ok(!app.includes("selectFirstPhotoOverlayAfterWelcome"));
-  assert.ok(
-    html.includes("#boothScreen #mobileSettingsSheet {") &&
-      html.includes("inset: 0;") &&
-      app.includes('DOM.overlayPickerButton.addEventListener("click"'),
-    "the overlay button should open one full-screen panel at every viewport size"
-  );
+  assert.ok(html.includes('data-frame-step="-1"'));
+  assert.ok(html.includes('data-frame-step="1"'));
+  assert.ok(html.includes("No frame"));
+  assert.ok(controls.includes("cyclePhotoOverlay"));
 });
 
 test("the no-frame live preview remains mirrored without changing capture output", () => {

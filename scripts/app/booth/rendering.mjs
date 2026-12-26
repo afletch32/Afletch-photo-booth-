@@ -51,11 +51,9 @@ export function createRenderingModule(__appRuntimeContext) {
     updateThemeEditorSummary();
     return selectedKey;
   }
-
   function getSelectedEventType() {
     return __appRuntimeContext.normalizeEventStyle(__appRuntimeContext.THEME_EDITOR.eventType.value) || "general";
   }
-
   function syncEventTypeTiles() {
     const selectedType = getSelectedEventType();
     document.querySelectorAll("[data-event-type-tile]").forEach((button) => {
@@ -65,14 +63,12 @@ export function createRenderingModule(__appRuntimeContext) {
       button.setAttribute("aria-pressed", isActive ? "true" : "false");
     });
   }
-
   function setSelectedEventType(nextType) {
     const normalized = __appRuntimeContext.normalizeEventStyle(nextType) || "general";
     __appRuntimeContext.THEME_EDITOR.eventType.value = normalized;
     syncEventTypeTiles();
     populateThemeSelector(__appRuntimeContext.getSelectedThemeKey());
   }
-
   function getThemeEventTypePriority(item, selectedType) {
     if (!item) return 99;
     const inferredType = __appRuntimeContext.inferThemeEventStyle(item.value, item.theme);
@@ -95,7 +91,6 @@ export function createRenderingModule(__appRuntimeContext) {
     if (normalizedSelected === "party" && inferredType === "general") return 1;
     return 2;
   }
-
   function themeSupportsEventType(item, selectedType) {
     if (!item || !item.theme) return false;
     const normalizedSelected = __appRuntimeContext.normalizeEventStyle(selectedType);
@@ -1746,6 +1741,7 @@ export function createRenderingModule(__appRuntimeContext) {
       });
     __appRuntimeContext.syncOverlayPreviewSurface({ mode: "live" });
     __appRuntimeContext.applyPreviewOrientation();
+    syncOverlayPickerUi();
     __appRuntimeContext.logBoothFrameState("overlay-swiped", __appRuntimeContext.mode);
     return true;
   }
@@ -1801,6 +1797,9 @@ export function createRenderingModule(__appRuntimeContext) {
       __appRuntimeContext.getSelectedCaptureMode() === "photo"
     );
     __appRuntimeContext.DOM.overlayPickerButton.classList.toggle("hidden", !show);
+    const label = __appRuntimeContext.DOM.overlayPickerButton.querySelector(".overlay-picker-label");
+    const overlay = getPhotoOverlayBySrc(__appRuntimeContext.selectedOverlay);
+    if (label) label.textContent = overlay?.name || "No frame";
   }
 
   function getSelectedFilterDef() {
