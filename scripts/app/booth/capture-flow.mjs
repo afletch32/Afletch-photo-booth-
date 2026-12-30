@@ -18,44 +18,44 @@ export function createCaptureFlowModule(__appRuntimeContext) {
       const finalUrl = finalized.previewUrl;
       __appRuntimeContext.lastOutputSurfaceTrace = __appRuntimeContext.createOutputSurfaceTrace(finalUrl);
       __appRuntimeContext.enterFinalizingState(finalUrl);
-      const galleryUrl = __appRuntimeContext.getEventGalleryUrl();
+      const modeName = livePhotoEnabled ? "live-photo" : "photo";
+      const meta = __appRuntimeContext.getCaptureUploadMeta({ modeName });
+      const shareUrl = __appRuntimeContext.cloudinaryConfigured()
+        ? __appRuntimeContext.getPendingShareUrl(meta.captureId)
+        : "";
+      const uploadState = { status: "pending" };
+      const uploadToken = ++__appRuntimeContext.activeFinalUploadToken;
       __appRuntimeContext.showFinal(finalUrl, {
         shareType: livePhotoEnabled && __appRuntimeContext.lastLiveClipBlob ? "video" : "image",
         shareBlob: livePhotoEnabled ? __appRuntimeContext.lastLiveClipBlob : null,
-        shareUrl: galleryUrl,
+        shareUrl,
         printImageUrl: finalUrl,
         uploadPending: true,
+        uploadState,
       });
       finalPreviewStarted = true;
       __appRuntimeContext.recordAnalytics("photo", __appRuntimeContext.selectedOverlay);
       __appRuntimeContext.addToGallery(finalUrl);
 
-      const uploadToken = ++__appRuntimeContext.activeFinalUploadToken;
       const uploadPromise = __appRuntimeContext.uploadCaptureOnce({
+        ...meta,
+        traceToken: uploadToken,
         previewUrl: finalUrl,
         mediaBlob: livePhotoEnabled && __appRuntimeContext.lastLiveClipBlob ? __appRuntimeContext.lastLiveClipBlob : finalized.blob,
         resourceType: livePhotoEnabled && __appRuntimeContext.lastLiveClipBlob ? "video" : "image",
-        modeName: livePhotoEnabled ? "live-photo" : "photo",
+        modeName,
       });
-      void uploadPromise.then((uploadResult) => {
+      const complete = (status) => {
+        uploadState.status = status;
         if (uploadToken !== __appRuntimeContext.activeFinalUploadToken) return;
-        if (!__appRuntimeContext.DOM.qrHint) return;
-        if (uploadResult.queued) {
-          __appRuntimeContext.DOM.qrHint.textContent = "Photo queued; it will appear in the gallery after upload.";
-          __appRuntimeContext.DOM.qrHint.style.display = "block";
-        } else if (uploadResult.publicUrl) {
-          __appRuntimeContext.DOM.qrHint.textContent = "";
-          __appRuntimeContext.DOM.qrHint.style.display = "none";
-        } else {
-          __appRuntimeContext.DOM.qrHint.textContent = "Photo upload failed. Ask the attendant for help.";
-          __appRuntimeContext.DOM.qrHint.style.display = "block";
-        }
+        __appRuntimeContext.syncFinalUploadHint(uploadState);
+      };
+      void uploadPromise.then((uploadResult) => {
+        complete(uploadResult.galleryReady ? "ready" :
+          uploadResult.queued || uploadResult.galleryQueued ? "queued" : "failed");
       }).catch((error) => {
         console.error("Photo upload failed after preview was shown", error);
-        if (uploadToken === __appRuntimeContext.activeFinalUploadToken && __appRuntimeContext.DOM.qrHint) {
-          __appRuntimeContext.DOM.qrHint.textContent = "Photo upload failed. Ask the attendant for help.";
-          __appRuntimeContext.DOM.qrHint.style.display = "block";
-        }
+        complete("failed");
       });
     } finally {
       if (!finalPreviewStarted) __appRuntimeContext.leaveFinalizingState();
@@ -1231,8 +1231,9 @@ export function createCaptureFlowModule(__appRuntimeContext) {
         modeName: "strip",
       });
       __appRuntimeContext.showFinal(__appRuntimeContext.getDeliveredFilterPreviewUrl(stripUrl, uploadResult), {
-        shareUrl: uploadResult.publicUrl,
-        uploadQueued: uploadResult.queued,
+        shareUrl: __appRuntimeContext.resolveCaptureShareUrl(uploadResult),
+        printImageUrl: uploadResult.publicUrl || stripUrl,
+        uploadQueued: uploadResult.queued || uploadResult.galleryQueued,
       });
       previewRestored = true;
       __appRuntimeContext.recordAnalytics("strip", template.src);

@@ -1,4 +1,25 @@
 export function createFinalOutputModule(__appRuntimeContext) {
+  let finalRenderId = 0;
+
+  function invalidateFinalOutput() {
+    finalRenderId++;
+  }
+
+  function syncFinalUploadHint(uploadState) {
+    const hint = __appRuntimeContext.DOM.qrHint;
+    if (!hint) return;
+    const status = uploadState?.status;
+    if (__appRuntimeContext.DOM.qrCodeContainer?.dataset.error === "true" && status !== "failed") return;
+    hint.textContent = status === "queued"
+      ? "Photo saved for upload. Keep this QR link and check again after the booth reconnects."
+      : status === "failed"
+        ? "Photo upload failed. Ask the attendant for help."
+        : status === "pending"
+          ? "Your photo is uploading. Scan now and check the link when it is ready."
+          : "";
+    hint.style.display = hint.textContent ? "block" : "none";
+  }
+
   async function composeStrip(template, photos, options = {}) {
     const bg = await __appRuntimeContext.loadImage(template.src);
     const enhancedPhotos = [];
@@ -559,6 +580,8 @@ export function createFinalOutputModule(__appRuntimeContext) {
   }
 
   function showFinal(url, options = {}) {
+    const renderId = ++finalRenderId;
+    const isCurrent = () => renderId === finalRenderId;
     clearTimeout(__appRuntimeContext.hidePreviewTimer); // Clear any existing timer
     if (__appRuntimeContext.DOM.finishBoothBtn) __appRuntimeContext.DOM.finishBoothBtn.textContent = "Done";
     __appRuntimeContext.updateOutputSurfaceTrace({
@@ -593,7 +616,7 @@ export function createFinalOutputModule(__appRuntimeContext) {
         ? String(options.shareUrl)
         : "";
     const printImageUrl =
-      options.printImageUrl && /^(https?:|blob:)/i.test(String(options.printImageUrl))
+      options.printImageUrl && /^(https?:|blob:|data:image\/)/i.test(String(options.printImageUrl))
         ? String(options.printImageUrl)
         : shareType === "image"
           ? providedShareUrl
@@ -622,7 +645,7 @@ export function createFinalOutputModule(__appRuntimeContext) {
     }
     let finalPreviewShown = false;
     const revealFinalPreview = () => {
-      if (finalPreviewShown) return;
+      if (!isCurrent() || finalPreviewShown) return;
       finalPreviewShown = true;
       resetTransientCaptureOverlays({
         keepFinalStrip: true,
@@ -660,7 +683,8 @@ export function createFinalOutputModule(__appRuntimeContext) {
           __appRuntimeContext.DOM.shareStatus.textContent = "Preparing QR";
           __appRuntimeContext.DOM.shareStatus.style.display = "inline-flex";
         }
-        renderQrCode(qrCanvas, __appRuntimeContext.lastShareUrl).then((qrRendered) => {
+        renderQrCode(qrCanvas, __appRuntimeContext.lastShareUrl, isCurrent).then((qrRendered) => {
+          if (!isCurrent()) return;
           if (qrContainer) {
             qrContainer.dataset.ready = qrRendered ? "true" : "false";
             qrContainer.dataset.pending = "false";
@@ -684,6 +708,7 @@ export function createFinalOutputModule(__appRuntimeContext) {
                 ? "none"
                 : "block";
           }
+          if (qrRendered && options.uploadState) syncFinalUploadHint(options.uploadState);
           if (qrRendered) {
             revealFinalSaveStage();
             __appRuntimeContext.playThemeSoundEffect("shareReady", { afterCurrent: true });
@@ -758,11 +783,12 @@ export function createFinalOutputModule(__appRuntimeContext) {
     // No local-QR fallback: only show QR when a public link is ready (handled above)
   }
 
-  async function renderQrCodeAtWidth(canvas, text, width = 360) {
+  async function renderQrCodeAtWidth(canvas, text, width = 360, isCurrent = () => true) {
     if (!canvas || !text) return false;
     let stage;
     try {
       const QRCode = await __appRuntimeContext.loadQrCodeLibrary();
+      if (!isCurrent()) return false;
       stage = document.createElement("div");
       stage.style.cssText = "position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden";
       document.body.appendChild(stage);
@@ -795,8 +821,8 @@ export function createFinalOutputModule(__appRuntimeContext) {
     }
   }
 
-  async function renderQrCode(canvas, text) {
-    return renderQrCodeAtWidth(canvas, text, 360);
+  async function renderQrCode(canvas, text, isCurrent) {
+    return renderQrCodeAtWidth(canvas, text, 360, isCurrent);
   }
 
   function copyEventGalleryLink() {
@@ -856,6 +882,8 @@ export function createFinalOutputModule(__appRuntimeContext) {
     showGoodbyeMoment,
     setupFinalExperienceActions,
     showFinal,
+    invalidateFinalOutput,
+    syncFinalUploadHint,
     renderQrCodeAtWidth,
     renderQrCode,
     copyEventGalleryLink,

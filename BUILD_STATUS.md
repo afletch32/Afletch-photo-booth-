@@ -1,3 +1,11 @@
+# Individual guest QR links (2026-12-29)
+
+- Single photos reserve a unique capture ID before upload. The QR links to that capture's share page rather than the event gallery; the same ID is used for upload, queued retries, and gallery registration.
+- Photo strips use the same individual share page when their record is available or queued, with the actual uploaded image URL as fallback if share registration fails. The event gallery remains a separate action on the individual page.
+- Pending links provide a reload button, and per-capture pages bypass the old local image cache. Late QR renders and upload status updates cannot overwrite a subsequent review.
+- Validation: focused upload, share, print and layout-contract unit tests passed (93). A wider check passed 303 of 323 tests in a partial checkout; 20 artwork tests were blocked by assets missing from the test checkout. Physical iPad and phone scan still required.
+- Release: isolated guest-capture QR fix preview; production unchanged pending review.
+
 - Codex project skill (2026-12-09): Added `skills/kiosk-flow-qa/SKILL.md` for capture, preview, share, reset, and operator launch checks. Existing theme-builder and overlay-maker skills were preserved. Physical camera, printer, QR, and kiosk-lock checks still require device verification when relevant.
 - Christmas strip layout revision (2026-11-02): Removed the leftover empty footer by spreading three equal photo openings down the full strip. The template has no banner, text, or penguins.
 - Christmas strip revision (2026-11-02): Removed the banner and penguin footer, completed the third icy frame, and aligned all six transparent openings to canonical print slots.
