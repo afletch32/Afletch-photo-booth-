@@ -141,6 +141,14 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
     return `${origin}/share/${encodeURIComponent(id)}`;
   }
 
+  function resolveCaptureShareUrl(result = {}) {
+    // Prefer the stable per-capture page, including when the record is queued.
+    if (result.pendingShareUrl && (result.galleryReady || result.queued || result.galleryQueued)) {
+      return result.pendingShareUrl;
+    }
+    return result.publicUrl || "";
+  }
+
   function getCaptureUploadMeta(options = {}) {
     const slug = options.slug || __appRuntimeContext.getEventUploadSlug();
     const printSettings = __appRuntimeContext.getPrintSettings();
@@ -265,12 +273,15 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
         : "",
       queued: false,
       galleryQueued: false,
+      galleryReady: false,
       captureId: meta.captureId,
       slug: meta.slug,
       folder: meta.folder,
       resourceType,
     };
-    __appRuntimeContext.updateOutputSurfaceTrace({
+    const traceCurrent = () => options.traceToken === undefined ||
+      options.traceToken === __appRuntimeContext.activeFinalUploadToken;
+    if (traceCurrent()) __appRuntimeContext.updateOutputSurfaceTrace({
       captureId: meta.captureId,
       localFinalUrl: previewUrl,
       surfaces: {
@@ -373,7 +384,7 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
     }
 
     result.publicUrl = publicUrl;
-    __appRuntimeContext.updateOutputSurfaceTrace({
+    if (traceCurrent()) __appRuntimeContext.updateOutputSurfaceTrace({
       remoteFinalUrl: publicUrl,
     });
     removePendingUpload(meta.captureId);
@@ -385,7 +396,9 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
       galleryUrl: meta.galleryUrl,
       eventId: meta.eventId,
       paidPrintEnabled: meta.paidPrintEnabled,
+      traceToken: options.traceToken,
     });
+    result.galleryReady = galleryOk;
     if (!galleryOk) {
       const queued = queuePendingGalleryRecord({
         captureId: meta.captureId,
@@ -423,11 +436,13 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
     const cleanTag = String(tag || "").trim();
     if (!cleanTag || !/^https?:\/\//i.test(String(url || ""))) return false;
     const resourceType = options.resourceType === "video" ? "video" : "image";
-    __appRuntimeContext.updateOutputSurfaceTrace({
-      surfaces: {
-        galleryRemote: url,
-      },
-    });
+    if (options.traceToken === undefined || options.traceToken === __appRuntimeContext.activeFinalUploadToken) {
+      __appRuntimeContext.updateOutputSurfaceTrace({
+        surfaces: {
+          galleryRemote: url,
+        },
+      });
+    }
     const payload = {
       capture_id: options.captureId || createCaptureUploadId(options.modeName),
       url,
@@ -458,9 +473,23 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
     return false;
   }
 
+  function isCaptureSharePage(url) {
+    try {
+      const parsed = new URL(url);
+      return parsed.origin === location.origin && /^\/share\/[^/.]+$/.test(parsed.pathname);
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function openShareLink() {
     const url = __appRuntimeContext.getShareOutputUrl();
     if (!url) return;
+    // A capture link is an HTML page, not an image blob.
+    if (isCaptureSharePage(url)) {
+      window.open(url, "_blank", "noopener");
+      return;
+    }
     __appRuntimeContext.updateOutputSurfaceTrace({
       surfaces: {
         download: url,
@@ -496,7 +525,13 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
   }
 
   async function downloadShareImage() {
-    const url = __appRuntimeContext.getShareOutputUrl();
+    const shareUrl = __appRuntimeContext.getShareOutputUrl();
+    if (isCaptureSharePage(shareUrl)) {
+      // The phone page provides the actual media download once ready.
+      window.open(shareUrl, "_blank", "noopener");
+      return;
+    }
+    const url = shareUrl;
     if (!url) return;
     __appRuntimeContext.updateOutputSurfaceTrace({
       surfaces: {
@@ -526,6 +561,9 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
   }
 
   function hideFinal(options = {}) {
+    __appRuntimeContext.activeFinalUploadToken++;
+    __appRuntimeContext.invalidateFinalOutput();
+    __appRuntimeContext.lastShareUrl = null;
     __appRuntimeContext.clearPreviewFreezeFrame();
     __appRuntimeContext.DOM.finalPreview.classList.remove("show");
     if (options.showGoodbye) __appRuntimeContext.showGoodbyeMoment();
@@ -1141,6 +1179,7 @@ export function createOfflineDeliveryModule(__appRuntimeContext) {
     blobToDataUrl,
     createCaptureUploadId,
     getPendingShareUrl,
+    resolveCaptureShareUrl,
     getCaptureUploadMeta,
     uploadCloudinaryWithRetry,
     queueCaptureForRetry,

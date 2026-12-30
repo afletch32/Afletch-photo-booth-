@@ -1,5 +1,5 @@
 // Bump these to force one-time invalidation when changing strategies.
-const APP_SHELL_CACHE = "pb-app-shell-v115";
+const APP_SHELL_CACHE = "pb-app-shell-v116";
 const RUNTIME_CACHE = "pb-runtime-v5";
 const SHARE_CACHE = "pb-share-v1";
 const OFFLINE_ASSETS_CACHE = "pb-offline-assets-v1";
@@ -128,6 +128,12 @@ self.addEventListener("fetch", (event) => {
 
   // Serve share images from cache at {scope}/share/{id}.png.
   if (sameOrigin && url.pathname.startsWith(`${base}share/`)) {
+    // Per-capture server pages must never be served from the legacy local
+    // image cache, or from the app shell: pending links need fresh records.
+    if (!url.pathname.endsWith(".png")) {
+      event.respondWith(fetch(event.request));
+      return;
+    }
     event.respondWith(
       caches.open(SHARE_CACHE).then(async (cache) => {
         const response = await cache.match(event.request);
