@@ -25,7 +25,13 @@ for (const viewport of [
     await page.evaluate(() => window.__photoboothQA.enterState("welcome"));
     await expect.poll(() => page.evaluate(() => window.__photoboothTest.getSelectedThemeKey())).toBe("winter:newYearsEve");
     await expect(page.locator("#welcomeOverlay")).toHaveAttribute("data-step","idle");
-    await page.locator("#startButton").click();
+    const start = page.locator("#startButton");
+    await expect(start).toBeVisible();
+    // The idle start button intentionally breathes; click its actual visible
+    // center rather than waiting indefinitely for an animation to stop.
+    const startBox = await start.boundingBox();
+    expect(startBox.y + startBox.height / 2).toBeLessThan(viewport.height);
+    await page.mouse.click(startBox.x + startBox.width / 2, startBox.y + startBox.height / 2);
     await expect(page.locator("#welcomeOverlay")).toHaveAttribute("data-step","mode");
     await expect(page.locator("#welcomeScreen")).not.toHaveClass(/welcome-transitioning|custom-photo-choice-screen/);
     await expect(page.locator("#welcomeDemoStep")).toHaveCSS("display","none");

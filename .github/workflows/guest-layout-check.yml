@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 20
       - run: npm ci
-      - run: npm test
+      - run: npm test -- --test-concurrency=1
       - name: Check mobile and tablet layouts
         run: |
           if command -v google-chrome >/dev/null; then
@@ -28,4 +28,4 @@ jobs:
           else
             npx playwright install --with-deps chromium
           fi
-          npx playwright test browser/new-years-guest-layout.spec.js --workers=1
+          npx playwright test browser/new-years-guest-layout.spec.js --workers=2
