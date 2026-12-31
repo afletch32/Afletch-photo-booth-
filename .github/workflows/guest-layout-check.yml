@@ -1,0 +1,25 @@
+name: Guest layout checks
+on:
+  pull_request:
+    paths:
+      - 'styles/**'
+      - 'scripts/app/booth/**'
+      - 'scripts/app/themes/**'
+      - 'browser/new-years-guest-layout.spec.js'
+      - '.github/workflows/guest-layout-check.yml'
+  push:
+    branches: [fix/shared-guest-choice-layout]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test browser/new-years-guest-layout.spec.js --workers=1

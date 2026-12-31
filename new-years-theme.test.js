@@ -74,3 +74,9 @@ test("shared guest screens use complete themed artwork and the real picker lists
     {key:"winter:newYearsEve",label:"New Year's Eve",group:"Holidays"},
   ]);
 });
+
+test("inactive shared guest steps and disabled photo modes do not occupy layout space", () => {
+  const css = readFileSync("./styles/app-guest.css", "utf8");
+  assert.match(css, /#welcomeScreen:not\(\.custom-idle-screen\):not\(\.custom-photo-choice-screen\) \.welcome-flow-section\.hidden,\s*#welcomeScreen:not\(\.custom-idle-screen\):not\(\.custom-photo-choice-screen\) \.welcome-mode-btn\.hidden\s*\{\s*display: none;/);
+  assert.match(css, /#welcomeScreen:not\(\.custom-photo-choice-screen\) #welcomeModeStep \.welcome-mode-grid\s*\{\s*grid-template-columns: repeat\(auto-fit/);
+});

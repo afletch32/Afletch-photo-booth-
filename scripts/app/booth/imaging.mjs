@@ -825,6 +825,13 @@ export function createImagingModule(__appRuntimeContext) {
       __appRuntimeContext.DOM.welcomeVideo.classList.add("hidden");
     }
     if (__appRuntimeContext.DOM.startButton) __appRuntimeContext.DOM.startButton.removeAttribute("style");
+    // Custom artwork assigns absolute hotspot dimensions. Restore natural button
+    // sizing when switching to a standard guest screen or falling back on error.
+    __appRuntimeContext.DOM.welcomeModeStep?.querySelectorAll(".welcome-mode-btn[data-welcome-mode]").forEach((button) => {
+      for (const property of ["left", "top", "width", "height"]) {
+        button.style.removeProperty(property);
+      }
+    });
 
   }
 
