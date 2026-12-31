@@ -2,6 +2,7 @@
 export function createNewYearsTheme() {
   return {
     "name": "New Year's Eve",
+    "useSharedGuestScreens": true,
     "eventTypes": [
       "holiday",
       "party",

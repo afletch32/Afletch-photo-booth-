@@ -46,3 +46,31 @@ test("New Year's Eve is selectable and has complete local art and audio", async 
   const sw=readFileSync("./sw.js","utf8");
   assert.ok(sw.includes("scripts/app/themes/new-years.mjs"));
 });
+
+test("shared guest screens use complete themed artwork and the real picker lists NYE under Holidays", async () => {
+  const { createNewYearsTheme } = await import("./scripts/app/themes/new-years.mjs");
+  const { createLibraryUiModule } = await import("./scripts/app/assets/library-ui.mjs");
+  const { createThemePickerModule } = await import("./scripts/app/setup/theme-picker.mjs");
+  const theme = createNewYearsTheme();
+  const ctx = {
+    themes: { winter: { name:"Winter", holidays:{newYearsEve:theme} } },
+    APPROVED_THEME_KEYS:new Set(["winter:newYearsEve"]),
+    THEME_DEFAULTS_GROUP_ORDER:[],
+    THEME_SETUP_LABEL_OVERRIDES:{"winter newyearseve":"New Year's Eve"},
+    THEME_SETUP_GROUP_ORDER:["Holidays"],
+    THEME_SETUP_GROUP_ITEM_ORDER:{},
+    getAssetEntrySrc: entry => typeof entry === "string" ? entry : entry?.src || "",
+    normalizeTemplateTextFields: entry => entry || [],
+    normalizePhotoOverlayOrientation: entry => entry || "",
+    normalizeTemplateLayout: entry => entry || "",
+    normalizeIdleScreenOrientation: entry => entry || "",
+  };
+  const library=createLibraryUiModule(ctx);
+  ctx.getSelectableThemeEntries=library.getSelectableThemeEntries;
+  assert.equal(library.isCompletedTheme(theme),true);
+  assert.equal(library.isCompletedTheme({...theme,templates:[]}),false);
+  const picker=createThemePickerModule(ctx);
+  assert.deepEqual(picker.getSetupThemeEntries().map(({key,label,group})=>({key,label,group})),[
+    {key:"winter:newYearsEve",label:"New Year's Eve",group:"Holidays"},
+  ]);
+});
