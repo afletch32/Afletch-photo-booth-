@@ -1,0 +1,23 @@
+name: New Year's Eve isolated deployment verification
+on:
+  push:
+    branches: ["preview/new-years-eve-qa"]
+permissions:
+  contents: read
+jobs:
+  verify-and-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm test
+      - name: Deploy only the New Year's preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          npx --yes wrangler@4 pages deploy . --project-name decemeberbooth --branch feature-new-years-eve-theme
