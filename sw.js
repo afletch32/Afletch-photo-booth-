@@ -1,5 +1,5 @@
 // Bump these to force one-time invalidation when changing strategies.
-const APP_SHELL_CACHE = "pb-app-shell-v115";
+const APP_SHELL_CACHE = "pb-app-shell-v119";
 const RUNTIME_CACHE = "pb-runtime-v5";
 const SHARE_CACHE = "pb-share-v1";
 const OFFLINE_ASSETS_CACHE = "pb-offline-assets-v1";
@@ -52,6 +52,7 @@ const APP_SHELL_ASSETS = [
   "scripts/app/assets/template-text-editor.mjs",
   "scripts/app/assets/operations.mjs",
   "scripts/app/themes/builtin-catalog.mjs",
+  "scripts/app/themes/new-years.mjs",
   "scripts/app/themes/editor-controls.mjs",
   "scripts/app/themes/catalog-storage.mjs",
   "scripts/app/themes/font-picker.mjs",

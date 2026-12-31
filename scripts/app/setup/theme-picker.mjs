@@ -77,7 +77,7 @@ export function createThemePickerModule(__appRuntimeContext) {
     if (/(spring hill hawks|hawks cheer)/.test(normalized)) return "Sports";
     if (/(amanda north|ane|stream night)/.test(normalized)) return "Youth";
     if (/(garden vows|wedding)/.test(normalized)) return "Wedding";
-    if (/(fourth of july|4th of july|halloween|christmas|valentine|st patrick)/.test(normalized)) return "Holidays";
+    if (/(fourth of july|4th of july|halloween|christmas|valentine|st patrick|new year)/.test(normalized)) return "Holidays";
     if (
       /(summer|fall|winter|spring|winter wonderland|santa s workshop|new year)/.test(
         normalized

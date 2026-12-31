@@ -2,6 +2,654 @@ import { HALLOWEEN_ASSET_MANIFESTS } from "./halloween-assets.mjs";
 
 const BUILTIN_ASSET_MANIFESTS = {
   ...HALLOWEEN_ASSET_MANIFESTS,
+    "assets/themes/new-years/": [
+    {
+      "src": "gold-portrait-background.webp",
+      "category": "background",
+      "orientation": "portrait"
+    },
+    {
+      "src": "gold-landscape-background.webp",
+      "category": "background",
+      "orientation": "landscape"
+    },
+    {
+      "src": "silver-portrait-background.webp",
+      "category": "background",
+      "orientation": "portrait"
+    },
+    {
+      "src": "silver-landscape-background.webp",
+      "category": "background",
+      "orientation": "landscape"
+    },
+    {
+      "src": "overlays/gold-portrait.png",
+      "name": "Midnight Gold Portrait",
+      "orientation": "portrait",
+      "type": "photo",
+      "aspectRatio": "2:3",
+      "photoSlots": [
+        {
+          "x": 0.07333333333333333,
+          "y": 0.06666666666666667,
+          "width": 0.8533333333333334,
+          "height": 0.7888888888888889,
+          "objectFit": "cover",
+          "borderRadius": 0
+        }
+      ],
+      "textFields": [
+        {
+          "key": "event_name",
+          "xPct": 0.17,
+          "yPct": 0.885,
+          "wPct": 0.66,
+          "hPct": 0.075,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 58,
+          "minFontSize": 18,
+          "color": "#f9dc91",
+          "align": "center"
+        }
+      ],
+      "category": "overlay"
+    },
+    {
+      "src": "overlays/gold-landscape.png",
+      "name": "Midnight Gold Landscape",
+      "orientation": "landscape",
+      "type": "photo",
+      "aspectRatio": "3:2",
+      "photoSlots": [
+        {
+          "x": 0.07,
+          "y": 0.16,
+          "width": 0.86,
+          "height": 0.71,
+          "objectFit": "cover",
+          "borderRadius": 0
+        }
+      ],
+      "textFields": [
+        {
+          "key": "event_name",
+          "xPct": 0.18,
+          "yPct": 0.885,
+          "wPct": 0.64,
+          "hPct": 0.085,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 52,
+          "minFontSize": 18,
+          "color": "#f9dc91",
+          "align": "center"
+        }
+      ],
+      "category": "overlay"
+    },
+    {
+      "src": "overlays/silver-portrait.png",
+      "name": "Midnight Disco Portrait",
+      "orientation": "portrait",
+      "type": "photo",
+      "aspectRatio": "2:3",
+      "photoSlots": [
+        {
+          "x": 0.07333333333333333,
+          "y": 0.10222222222222223,
+          "width": 0.8533333333333334,
+          "height": 0.77,
+          "objectFit": "cover",
+          "borderRadius": 0
+        }
+      ],
+      "textFields": [
+        {
+          "key": "event_name",
+          "xPct": 0.17,
+          "yPct": 0.885,
+          "wPct": 0.66,
+          "hPct": 0.075,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 58,
+          "minFontSize": 18,
+          "color": "#f6f5fb",
+          "align": "center"
+        }
+      ],
+      "category": "overlay"
+    },
+    {
+      "src": "overlays/silver-landscape.png",
+      "name": "Midnight Disco Landscape",
+      "orientation": "landscape",
+      "type": "photo",
+      "aspectRatio": "3:2",
+      "photoSlots": [
+        {
+          "x": 0.07555555555555556,
+          "y": 0.12333333333333334,
+          "width": 0.8477777777777777,
+          "height": 0.735,
+          "objectFit": "cover",
+          "borderRadius": 0
+        }
+      ],
+      "textFields": [
+        {
+          "key": "event_name",
+          "xPct": 0.18,
+          "yPct": 0.885,
+          "wPct": 0.64,
+          "hPct": 0.085,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 52,
+          "minFontSize": 18,
+          "color": "#f6f5fb",
+          "align": "center"
+        }
+      ],
+      "category": "overlay"
+    },
+    {
+      "src": "templates/silver-double-strip.png",
+      "name": "Midnight Disco Double Strip",
+      "layout": "double_column",
+      "orientation": "portrait",
+      "photoSlots": [
+        {
+          "x": 0.041666666666666664,
+          "y": 0.19833333333333333,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 0
+        },
+        {
+          "x": 0.041666666666666664,
+          "y": 0.4572222222222222,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 1
+        },
+        {
+          "x": 0.041666666666666664,
+          "y": 0.7155555555555555,
+          "width": 0.4166666666666667,
+          "height": 0.22944444444444445,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 2
+        },
+        {
+          "x": 0.5416666666666666,
+          "y": 0.19833333333333333,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 0
+        },
+        {
+          "x": 0.5416666666666666,
+          "y": 0.4572222222222222,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 1
+        },
+        {
+          "x": 0.5416666666666666,
+          "y": 0.7155555555555555,
+          "width": 0.4166666666666667,
+          "height": 0.22944444444444445,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 2
+        }
+      ],
+      "textFields": [
+        {
+          "key": "event_name",
+          "xPct": 0.055,
+          "yPct": 0.952,
+          "wPct": 0.39,
+          "hPct": 0.041,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 34,
+          "minFontSize": 18,
+          "color": "#f6f5fb",
+          "align": "center"
+        },
+        {
+          "key": "event_name",
+          "xPct": 0.555,
+          "yPct": 0.952,
+          "wPct": 0.39,
+          "hPct": 0.041,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 34,
+          "minFontSize": 18,
+          "color": "#f6f5fb",
+          "align": "center"
+        }
+      ],
+      "category": "template"
+    },
+    {
+      "src": "templates/gold-double-strip.png",
+      "name": "Midnight Gold Double Strip",
+      "layout": "double_column",
+      "orientation": "portrait",
+      "photoSlots": [
+        {
+          "x": 0.041666666666666664,
+          "y": 0.19833333333333333,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 0
+        },
+        {
+          "x": 0.041666666666666664,
+          "y": 0.4572222222222222,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 1
+        },
+        {
+          "x": 0.041666666666666664,
+          "y": 0.7155555555555555,
+          "width": 0.4166666666666667,
+          "height": 0.22944444444444445,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 2
+        },
+        {
+          "x": 0.5416666666666666,
+          "y": 0.19833333333333333,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 0
+        },
+        {
+          "x": 0.5416666666666666,
+          "y": 0.4572222222222222,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 1
+        },
+        {
+          "x": 0.5416666666666666,
+          "y": 0.7155555555555555,
+          "width": 0.4166666666666667,
+          "height": 0.22944444444444445,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 2
+        }
+      ],
+      "textFields": [
+        {
+          "key": "event_name",
+          "xPct": 0.055,
+          "yPct": 0.952,
+          "wPct": 0.39,
+          "hPct": 0.041,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 34,
+          "minFontSize": 18,
+          "color": "#f9dc91",
+          "align": "center"
+        },
+        {
+          "key": "event_name",
+          "xPct": 0.555,
+          "yPct": 0.952,
+          "wPct": 0.39,
+          "hPct": 0.041,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 34,
+          "minFontSize": 18,
+          "color": "#f9dc91",
+          "align": "center"
+        }
+      ],
+      "category": "template"
+    }
+  ],
+  "assets/themes/new-years/overlays/": [
+    {
+      "src": "gold-portrait.png",
+      "name": "Midnight Gold Portrait",
+      "orientation": "portrait",
+      "type": "photo",
+      "aspectRatio": "2:3",
+      "photoSlots": [
+        {
+          "x": 0.07333333333333333,
+          "y": 0.06666666666666667,
+          "width": 0.8533333333333334,
+          "height": 0.7888888888888889,
+          "objectFit": "cover",
+          "borderRadius": 0
+        }
+      ],
+      "textFields": [
+        {
+          "key": "event_name",
+          "xPct": 0.17,
+          "yPct": 0.885,
+          "wPct": 0.66,
+          "hPct": 0.075,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 58,
+          "minFontSize": 18,
+          "color": "#f9dc91",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "src": "gold-landscape.png",
+      "name": "Midnight Gold Landscape",
+      "orientation": "landscape",
+      "type": "photo",
+      "aspectRatio": "3:2",
+      "photoSlots": [
+        {
+          "x": 0.07,
+          "y": 0.16,
+          "width": 0.86,
+          "height": 0.71,
+          "objectFit": "cover",
+          "borderRadius": 0
+        }
+      ],
+      "textFields": [
+        {
+          "key": "event_name",
+          "xPct": 0.18,
+          "yPct": 0.885,
+          "wPct": 0.64,
+          "hPct": 0.085,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 52,
+          "minFontSize": 18,
+          "color": "#f9dc91",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "src": "silver-portrait.png",
+      "name": "Midnight Disco Portrait",
+      "orientation": "portrait",
+      "type": "photo",
+      "aspectRatio": "2:3",
+      "photoSlots": [
+        {
+          "x": 0.07333333333333333,
+          "y": 0.10222222222222223,
+          "width": 0.8533333333333334,
+          "height": 0.77,
+          "objectFit": "cover",
+          "borderRadius": 0
+        }
+      ],
+      "textFields": [
+        {
+          "key": "event_name",
+          "xPct": 0.17,
+          "yPct": 0.885,
+          "wPct": 0.66,
+          "hPct": 0.075,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 58,
+          "minFontSize": 18,
+          "color": "#f6f5fb",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "src": "silver-landscape.png",
+      "name": "Midnight Disco Landscape",
+      "orientation": "landscape",
+      "type": "photo",
+      "aspectRatio": "3:2",
+      "photoSlots": [
+        {
+          "x": 0.07555555555555556,
+          "y": 0.12333333333333334,
+          "width": 0.8477777777777777,
+          "height": 0.735,
+          "objectFit": "cover",
+          "borderRadius": 0
+        }
+      ],
+      "textFields": [
+        {
+          "key": "event_name",
+          "xPct": 0.18,
+          "yPct": 0.885,
+          "wPct": 0.64,
+          "hPct": 0.085,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 52,
+          "minFontSize": 18,
+          "color": "#f6f5fb",
+          "align": "center"
+        }
+      ]
+    }
+  ],
+  "assets/themes/new-years/templates/": [
+    {
+      "src": "silver-double-strip.png",
+      "name": "Midnight Disco Double Strip",
+      "layout": "double_column",
+      "orientation": "portrait",
+      "photoSlots": [
+        {
+          "x": 0.041666666666666664,
+          "y": 0.19833333333333333,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 0
+        },
+        {
+          "x": 0.041666666666666664,
+          "y": 0.4572222222222222,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 1
+        },
+        {
+          "x": 0.041666666666666664,
+          "y": 0.7155555555555555,
+          "width": 0.4166666666666667,
+          "height": 0.22944444444444445,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 2
+        },
+        {
+          "x": 0.5416666666666666,
+          "y": 0.19833333333333333,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 0
+        },
+        {
+          "x": 0.5416666666666666,
+          "y": 0.4572222222222222,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 1
+        },
+        {
+          "x": 0.5416666666666666,
+          "y": 0.7155555555555555,
+          "width": 0.4166666666666667,
+          "height": 0.22944444444444445,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 2
+        }
+      ],
+      "textFields": [
+        {
+          "key": "event_name",
+          "xPct": 0.055,
+          "yPct": 0.952,
+          "wPct": 0.39,
+          "hPct": 0.041,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 34,
+          "minFontSize": 18,
+          "color": "#f6f5fb",
+          "align": "center"
+        },
+        {
+          "key": "event_name",
+          "xPct": 0.555,
+          "yPct": 0.952,
+          "wPct": 0.39,
+          "hPct": 0.041,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 34,
+          "minFontSize": 18,
+          "color": "#f6f5fb",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "src": "gold-double-strip.png",
+      "name": "Midnight Gold Double Strip",
+      "layout": "double_column",
+      "orientation": "portrait",
+      "photoSlots": [
+        {
+          "x": 0.041666666666666664,
+          "y": 0.19833333333333333,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 0
+        },
+        {
+          "x": 0.041666666666666664,
+          "y": 0.4572222222222222,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 1
+        },
+        {
+          "x": 0.041666666666666664,
+          "y": 0.7155555555555555,
+          "width": 0.4166666666666667,
+          "height": 0.22944444444444445,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 2
+        },
+        {
+          "x": 0.5416666666666666,
+          "y": 0.19833333333333333,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 0
+        },
+        {
+          "x": 0.5416666666666666,
+          "y": 0.4572222222222222,
+          "width": 0.4166666666666667,
+          "height": 0.23,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 1
+        },
+        {
+          "x": 0.5416666666666666,
+          "y": 0.7155555555555555,
+          "width": 0.4166666666666667,
+          "height": 0.22944444444444445,
+          "objectFit": "cover",
+          "borderRadius": 0,
+          "sourceIndex": 2
+        }
+      ],
+      "textFields": [
+        {
+          "key": "event_name",
+          "xPct": 0.055,
+          "yPct": 0.952,
+          "wPct": 0.39,
+          "hPct": 0.041,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 34,
+          "minFontSize": 18,
+          "color": "#f9dc91",
+          "align": "center"
+        },
+        {
+          "key": "event_name",
+          "xPct": 0.555,
+          "yPct": 0.952,
+          "wPct": 0.39,
+          "hPct": 0.041,
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "fontSize": 34,
+          "minFontSize": 18,
+          "color": "#f9dc91",
+          "align": "center"
+        }
+      ]
+    }
+  ],
   "assets/general/birthday/backgrounds/": [
     "birthday-background-1.png"
   ],

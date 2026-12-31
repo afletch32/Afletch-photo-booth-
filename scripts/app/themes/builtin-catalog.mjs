@@ -1,5 +1,6 @@
 import { migrateHalloweenThemeAssets } from "../../halloween-assets.mjs";
 import { createWeddingTheme } from "../events/wedding-themes.mjs";
+import { createNewYearsTheme } from "./new-years.mjs";
 
 export function createBuiltinThemeData({ pruneUnapprovedThemes, approvedThemeKeys }) {
   let themes = {
@@ -1810,6 +1811,8 @@ export function createBuiltinThemeData({ pruneUnapprovedThemes, approvedThemeKey
       minimalBotanical: createWeddingTheme("minimal", "", "", ""),
     },
   };
+
+  themes.winter.holidays.newYearsEve = createNewYearsTheme();
 
   const holidayThemeCatalog = Object.entries(themes).flatMap(([rootKey, group]) =>
     Object.entries(group && group.holidays || {}).map(([leafKey, theme]) => ({
