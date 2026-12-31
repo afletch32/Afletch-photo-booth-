@@ -38,7 +38,9 @@ for (const viewport of [
     await expect(page.locator("#welcomeIdleStep")).toHaveCSS("display","none");
     const panel = page.locator("#welcomeOverlay");
     const bounds = await panel.boundingBox();
-    const choices = page.locator(".welcome-mode-btn:not(.hidden)");
+    const choices = page.locator(".welcome-mode-btn:not(.hidden):visible");
+    await expect(page.getByRole("button", { name: "Take a single photo" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Take a photo strip" })).toBeVisible();
     expect(await choices.count()).toBeGreaterThanOrEqual(2);
     for (const button of await choices.all()) {
       await expect(button).toBeVisible();
