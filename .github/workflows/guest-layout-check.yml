@@ -1,0 +1,31 @@
+name: Guest layout checks
+on:
+  pull_request:
+    paths:
+      - 'styles/**'
+      - 'scripts/app/booth/**'
+      - 'scripts/app/themes/**'
+      - 'browser/new-years-guest-layout.spec.js'
+      - '.github/workflows/guest-layout-check.yml'
+  push:
+    branches: [fix/shared-guest-choice-layout]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm test -- --test-concurrency=1
+      - name: Check mobile and tablet layouts
+        run: |
+          if command -v google-chrome >/dev/null; then
+            export PLAYWRIGHT_EXECUTABLE_PATH="$(command -v google-chrome)"
+          else
+            npx playwright install --with-deps chromium
+          fi
+          npx playwright test browser/new-years-guest-layout.spec.js --workers=2

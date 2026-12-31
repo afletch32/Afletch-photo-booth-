@@ -1,3 +1,5 @@
+- Guest choice screen fix (2026-12-31): Removed inactive shared welcome steps from the layout and fit actual photo/strip buttons within compact phone screens. Reset leftover custom-artwork hotspot sizing when returning to standard screens. New Year's theme assets remain unchanged; shell v120.
+
 - New Year's Eve theme (2026-12-31): Added Midnight Gold and Midnight Disco portrait/landscape photo overlays, canonical duplicate 2×6 strips on 4×6 paper, editable event wording, four matching screen backgrounds, and six short original party sound effects. All six PNGs verified for exact size and transparent photo apertures; both strips verified identical on each half. Shared accessible guest screens intentionally use themed backgrounds; included the pack under Holidays in the real setup picker. Shell cache v119. Device rehearsal still required.
 
 - Codex project skill (2026-12-09): Added `skills/kiosk-flow-qa/SKILL.md` for capture, preview, share, reset, and operator launch checks. Existing theme-builder and overlay-maker skills were preserved. Physical camera, printer, QR, and kiosk-lock checks still require device verification when relevant.
