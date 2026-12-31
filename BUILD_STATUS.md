@@ -1,3 +1,5 @@
+- New Year's Eve theme (2026-12-31): Added Midnight Gold and Midnight Disco portrait/landscape photo overlays, canonical duplicate 2×6 strips on 4×6 paper, editable event wording, four matching screen backgrounds, and six short original party sound effects. All six PNGs verified for exact size and transparent photo apertures; both strips verified identical on each half. Shell cache v118. Device rehearsal still required.
+
 - Codex project skill (2026-12-09): Added `skills/kiosk-flow-qa/SKILL.md` for capture, preview, share, reset, and operator launch checks. Existing theme-builder and overlay-maker skills were preserved. Physical camera, printer, QR, and kiosk-lock checks still require device verification when relevant.
 - Christmas strip layout revision (2026-11-02): Removed the leftover empty footer by spreading three equal photo openings down the full strip. The template has no banner, text, or penguins.
 - Christmas strip revision (2026-11-02): Removed the banner and penguin footer, completed the third icy frame, and aligned all six transparent openings to canonical print slots.

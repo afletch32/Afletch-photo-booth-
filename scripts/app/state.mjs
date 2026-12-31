@@ -87,6 +87,7 @@ export function createAppState(dependencies = {}) {
     "school:ane",
     "school:streamNight",
     "winter:christmasKids",
+    "winter:newYearsEve",
   ]);
 
   const __builtinThemeData = createBuiltinThemeData({
