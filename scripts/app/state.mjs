@@ -419,6 +419,8 @@ export function createAppState(dependencies = {}) {
   };
 
   const THEME_SETUP_LABEL_OVERRIDES = {
+    "winter newyearseve": "New Year's Eve",
+    "new year s eve": "New Year's Eve",
     "back to school": "Back to School",
     birthday: "Birthday",
     summer: "Summer",

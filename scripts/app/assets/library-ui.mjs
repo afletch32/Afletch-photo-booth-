@@ -121,6 +121,24 @@ export function createLibraryUiModule(__appRuntimeContext) {
     // Wedding layouts can reuse the app's shared guest screens; each event only
     // supplies names and a date, while the printable artwork stays reusable.
     if (hasReusableWeddingLayouts) return true;
+    // Approved packs can intentionally use the standard accessible Start,
+    // photo choice and thank-you controls over themed backgrounds. Require
+    // complete artwork in both orientations and a usable strip template.
+    const hasSharedGuestScreenPack = theme.useSharedGuestScreens === true &&
+      ["portrait", "landscape"].every((orientation) =>
+        entries(theme.backgrounds).some((entry) => {
+          const source = __appRuntimeContext.getAssetEntrySrc(entry);
+          return typeof source === "string" &&
+            (source.includes(`-${orientation}.`) || source.includes(`-${orientation}-`));
+        })
+      ) &&
+      hasPhotoOverlay("portrait") && hasPhotoOverlay("landscape") &&
+      entries(theme.templates).some((template) =>
+        __appRuntimeContext.normalizeTemplateLayout(template && template.layout) === "double_column" &&
+        Array.isArray(template.photoSlots) && template.photoSlots.length === 6 &&
+        !!__appRuntimeContext.getAssetEntrySrc(template)
+      );
+    if (hasSharedGuestScreenPack) return true;
     const hasGuestScreens =
       hasScreen(idleScreens, "idle") &&
       hasScreen(photoChoiceScreens, "photo-choice") &&
